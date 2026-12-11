@@ -178,7 +178,7 @@ export default function PresupuestoWizard({ editarId, onCerrar, onListo }: { edi
                   {filtradas.map(c => (
                     <button key={c.id} className="card" style={{ textAlign: 'left', padding: '.7rem .9rem', minHeight: 44, cursor: 'pointer' }} onClick={() => elegirPaciente(c.id)} disabled={cargandoPre}>
                       <span style={{ fontSize: '.9rem', fontWeight: 600, color: 'var(--text)' }}>{c.nombre}</span>
-                      <span style={{ display: 'block', fontSize: '.74rem', color: 'var(--text3)' }}>DNI {c.dni || '—'} · {c.obraNombre || c.obraSocial || 'Sin obra social'}</span>
+                      <span style={{ display: 'block', fontSize: '.74rem', color: 'var(--text3)' }}>DNI {c.dni || '-'} · {c.obraNombre || c.obraSocial || 'Sin obra social'}</span>
                     </button>
                   ))}
                   {filtradas.length === 0 && <p style={{ fontSize: '.82rem', color: 'var(--text3)' }}>No hay pacientes con ese nombre o DNI.</p>}
@@ -190,7 +190,7 @@ export default function PresupuestoWizard({ editarId, onCerrar, onListo }: { edi
                   <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)' }}>{pre.beneficiario.nombre}</p>
                   {!editarId && <button className="btn btn-secondary" style={{ minHeight: 44 }} onClick={() => { setPre(null); setBenId(''); }}>Cambiar</button>}
                 </div>
-                <p style={{ fontSize: '.8rem', color: 'var(--text3)', margin: '.2rem 0 .9rem' }}>DNI {pre.beneficiario.dni || '—'} · {pre.obra.nombre || pre.beneficiario.obraSocial || 'Sin obra social'} · Afiliado {pre.beneficiario.afiliado || '—'} · Formato: {pre.obra.formato === 'traslados_programados' ? 'Servicio de Traslados Programados' : 'Presupuesto transporte (multi-viaje)'}</p>
+                <p style={{ fontSize: '.8rem', color: 'var(--text3)', margin: '.2rem 0 .9rem' }}>DNI {pre.beneficiario.dni || '-'} · {pre.obra.nombre || pre.beneficiario.obraSocial || 'Sin obra social'} · Afiliado {pre.beneficiario.afiliado || '-'} · Formato: {pre.obra.formato === 'traslados_programados' ? 'Servicio de Traslados Programados' : 'Presupuesto transporte (multi-viaje)'}</p>
                 <div className="form-grid form-grid-2">
                   <div><label style={LABEL}>Domicilio de origen (del legajo, editable)</label><input className="input" style={{ minHeight: 44 }} value={domicilio} onChange={e => setDomicilio(e.target.value)} /></div>
                   <div><label style={LABEL}>Tutor o encargado</label><input className="input" style={{ minHeight: 44 }} value={tutor} onChange={e => setTutor(e.target.value)} /></div>

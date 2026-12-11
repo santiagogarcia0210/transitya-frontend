@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconCalendar, IconTrash, IconPencil } from '@tabler/icons-react';
 
 const ESTADOS = ['Pendiente','Confirmada','Cancelada'] as const;
 type EstadoRes = typeof ESTADOS[number];
@@ -39,7 +40,7 @@ function norm(r: Record<string,unknown>): Reserva {
   };
 }
 
-const fmt=(n:number)=>n>0?n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}):'—';
+const fmt=(n:number)=>n>0?n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}):'-';
 const L:React.CSSProperties={display:'block',fontSize:'.78rem',color:'var(--text3)',marginBottom:'.3rem',fontWeight:500};
 const EMPTY:FormState={id:'',fechaSolicitud:'',fechaViaje:'',hora:'',pasajeroId:'',origen:'',destino:'',monto:'',estado:'Pendiente',observaciones:''};
 
@@ -120,7 +121,7 @@ export default function ReservasPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">📅 Reservas</h2>
+          <h2 className="section-title"><IconCalendar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Reservas</h2>
           <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>
             {filtrados.length} reserva{filtrados.length!==1?'s':''}
             {pendientes>0&&<> · <span style={{color:'var(--amber)'}}>{pendientes} pendiente{pendientes!==1?'s':''}</span></>}
@@ -144,7 +145,7 @@ export default function ReservasPage() {
       {loading?(
         <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
       ):filtrados.length===0?(
-        <div className="empty-state"><div className="empty-icon">📅</div><p>Sin reservas</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconCalendar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin reservas</p></div>
       ):(
         <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
           {filtrados.map(r=>(
@@ -186,7 +187,7 @@ export default function ReservasPage() {
                 </div>
               ):(
                 <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={ev=>{ev.stopPropagation();setDelId(r.id);}}>🗑</button>
+                  onClick={ev=>{ev.stopPropagation();setDelId(r.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -198,13 +199,13 @@ export default function ReservasPage() {
           onClick={ev=>{if(ev.target===ev.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'520px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?'✏️ Editar reserva':'+ Nueva reserva'}
+              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar reserva"}</>:'+ Nueva reserva'}
             </h3>
             <div className="form-grid">
               <div>
                 <label style={L}>Pasajero</label>
                 <select className="select" value={form.pasajeroId} onChange={sf('pasajeroId')}>
-                  <option value="">— Seleccioná —</option>
+                  <option value="">Seleccioná</option>
                   {pasajeros.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
                 </select>
               </div>
@@ -228,7 +229,7 @@ export default function ReservasPage() {
               </div>
               <div><label style={L}>Observaciones</label><textarea className="textarea" rows={2} value={form.observaciones} onChange={sf('observaciones')}/></div>
             </div>
-            {msg&&<p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg&&<p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>

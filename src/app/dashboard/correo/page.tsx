@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { useRequireAdmin } from '@/hooks/useRequireAdmin';
 import { LABEL, OVERLAY, mensajeError } from '@/lib/administrativo';
+import { IconLock, IconMailForward, IconSettings, IconMailOpened, IconUser, IconFolder, IconPaperclip } from '@tabler/icons-react';
 
 interface Mail {
   id: string; de: string; deNombre: string; asunto: string; fecha: string; extracto: string;
@@ -294,7 +295,7 @@ function ModalConfig({ cfg, onCerrar, onCambio }: { cfg: Config; onCerrar: () =>
           )}
         </div>
         <p style={{ fontSize: '.72rem', color: 'var(--text3)', marginTop: '.5rem' }}>
-          🔒 La contraseña se guarda cifrada. Transit·Ya solo lee: no marca mails como leídos, no borra ni envía nada. Lo que no es de trabajo no se guarda.
+          <IconLock size={16} stroke={1.8} aria-hidden="true" className="ico" /> La contraseña se guarda cifrada. Transit·Ya solo lee: no marca mails como leídos, no borra ni envía nada. Lo que no es de trabajo no se guarda.
         </p>
         <button className="btn btn-primary" style={{ marginTop: '.75rem', width: '100%' }} onClick={conectar} disabled={!!ocupado}>
           {ocupado === 'conectar' ? <><span className="spinner" style={{ width: 12, height: 12 }} />Probando conexión…</> : cfg.conectado ? 'Guardar casilla' : 'Conectar'}
@@ -379,7 +380,7 @@ function ModalConfig({ cfg, onCerrar, onCambio }: { cfg: Config; onCerrar: () =>
             </div>
           </>
         )}
-        {msg && <p style={{ fontSize: '.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop: '.9rem' }}>{msg.text}</p>}
+        {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.9rem' }}>{msg.text}</p>}
       </div>
     </div>
   );
@@ -487,7 +488,7 @@ export default function CorreoPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">📨 Correo de trabajo</h2>
+          <h2 className="section-title"><IconMailForward size={16} stroke={1.8} aria-hidden="true" className="ico" /> Correo de trabajo</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             {cfg?.conectado
               ? <>{cfg.user} · actualizado {haceCuanto(cfg.ultimaSync)}{cont && cont.ACCION > 0 && <span style={{ color: 'var(--amber)' }}> · {cont.ACCION} para resolver</span>}</>
@@ -500,7 +501,7 @@ export default function CorreoPage() {
               {sync ? <><span className="spinner" style={{ width: 12, height: 12 }} />Leyendo…</> : '↻ Actualizar'}
             </button>
           )}
-          {cfg && <button className={cfg.conectado ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => setVerConfig(true)}>{cfg.conectado ? '⚙️ Configurar' : 'Conectar correo'}</button>}
+          {cfg && <button className={cfg.conectado ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => setVerConfig(true)}>{cfg.conectado ? <><IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Configurar"}</> : 'Conectar correo'}</button>}
         </div>
       </div>
 
@@ -524,7 +525,7 @@ export default function CorreoPage() {
         </div>
       )}
       {cfg?.aviso && !cfg.error && <p style={{ fontSize: '.78rem', color: 'var(--amber)', marginBottom: '.75rem' }}>{cfg.aviso}</p>}
-      {aviso && <p style={{ fontSize: '.82rem', color: aviso.ok ? 'var(--green)' : 'var(--red)', marginBottom: '.75rem' }}>{aviso.text}</p>}
+      {aviso && <p className={`alert ${aviso.ok ? 'alert-success' : 'alert-error'}`} role={aviso.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginBottom: '.75rem' }}>{aviso.text}</p>}
 
       {loading ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', color: 'var(--text3)', padding: '2rem' }}><span className="spinner" /> Cargando…</div>
@@ -556,7 +557,7 @@ export default function CorreoPage() {
           </div>
 
           {mails.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">📭</div><p>No hay mails en esta vista</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconMailOpened size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>No hay mails en esta vista</p></div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
               {mails.map(m => {
@@ -566,7 +567,7 @@ export default function CorreoPage() {
                   <div key={m.id} className="card" style={{ padding: '.75rem 1rem', opacity: m.estado === 'RESUELTO' ? .65 : 1 }}>
                     <div style={{ display: 'flex', gap: '.75rem', cursor: 'pointer' }} onClick={() => abrir(m)}>
                       <span style={{ width: 8, height: 8, borderRadius: '50%', marginTop: 7, flexShrink: 0,
-                        background: m.estado === 'NUEVO' ? 'var(--blue-bright, #3b82f6)' : 'transparent' }} />
+                        background: m.estado === 'NUEVO' ? 'var(--blue)' : 'transparent' }} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', gap: '.5rem', alignItems: 'baseline' }}>
                           <span style={{ fontSize: '.84rem', color: 'var(--text2)', fontWeight: m.estado === 'NUEVO' ? 700 : 500, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -582,9 +583,9 @@ export default function CorreoPage() {
                         <div style={{ display: 'flex', gap: '.3rem', flexWrap: 'wrap', marginTop: '.4rem' }}>
                           <span className="badge badge-blue">{cats[m.categoria] || m.categoria}</span>
                           {urg.label && m.estado !== 'RESUELTO' && <span className={`badge ${m.urgencia === 'ALTA' ? 'badge-red' : 'badge-amber'}`}>{urg.label}</span>}
-                          {m.pacienteNombre && <span className="badge badge-purple">👤 {m.pacienteNombre}</span>}
-                          <span className="badge badge-gray">📁 {nombreCarpeta(m.carpeta)}</span>
-                          {m.adjuntos?.length > 0 && <span className="badge badge-gray">📎 {m.adjuntos.length}</span>}
+                          {m.pacienteNombre && <span className="badge badge-purple"><IconUser size={20} stroke={1.8} aria-hidden="true" className="ico" /> {m.pacienteNombre}</span>}
+                          <span className="badge badge-gray"><IconFolder size={20} stroke={1.8} aria-hidden="true" className="ico" /> {nombreCarpeta(m.carpeta)}</span>
+                          {m.adjuntos?.length > 0 && <span className="badge badge-gray"><IconPaperclip size={20} stroke={1.8} aria-hidden="true" className="ico" /> {m.adjuntos.length}</span>}
                           {m.estado === 'RESUELTO' && <span className="badge badge-green">Resuelto</span>}
                         </div>
                       </div>
@@ -598,7 +599,7 @@ export default function CorreoPage() {
                         </p>
                         <p style={{ fontSize: '.82rem', color: 'var(--text2)', whiteSpace: 'pre-wrap', maxHeight: 260, overflowY: 'auto', lineHeight: 1.5 }}>{m.extracto || '(sin texto)'}</p>
                         {m.adjuntos?.length > 0 && (
-                          <p style={{ fontSize: '.76rem', color: 'var(--text3)', marginTop: '.5rem' }}>📎 {m.adjuntos.map(a => a.nombre).join(' · ')}</p>
+                          <p style={{ fontSize: '.76rem', color: 'var(--text3)', marginTop: '.5rem' }}><IconPaperclip size={20} stroke={1.8} aria-hidden="true" className="ico" /> {m.adjuntos.map(a => a.nombre).join(' · ')}</p>
                         )}
                         <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap', marginTop: '.75rem' }}>
                           {m.estado !== 'RESUELTO'

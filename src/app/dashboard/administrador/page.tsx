@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useRequireAdmin } from '@/hooks/useRequireAdmin';
 import WizardArca from '@/components/WizardArca';
+import { IconSettings, IconUsers, IconTrash, IconPencil, IconBuilding, IconCloud, IconBolt, IconChartBar, IconUpload, IconMail, IconBeach, IconCircleCheck, IconCircleX, IconCreditCard, IconAlertTriangle, IconStethoscope } from '@tabler/icons-react';
 
 /* ─── Tipos ─────────────────────────────────────────────────────────── */
 
@@ -296,18 +297,18 @@ export default function AdministradorPage() {
     <div>
       {/* Header */}
       <div className="section-header" style={{ marginBottom: '1rem' }}>
-        <h2 className="section-title">⚙️ Administrador</h2>
+        <h2 className="section-title"><IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" /> Administrador</h2>
       </div>
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '.35rem', flexWrap: 'wrap', marginBottom: '1.5rem', borderBottom: '1px solid var(--border)', paddingBottom: '.75rem' }}>
         {([
-          { key: 'usuarios',    label: '👥 Usuarios' },
-          { key: 'fiscal',      label: '🏢 Datos Fiscales' },
-          { key: 'salud',       label: '🩺 Salud' },
-          { key: 'asistencia',  label: '✅ Asistencia hoy' },
-          { key: 'suscripcion', label: '💳 Suscripción' },
-        ] as { key: Tab; label: string }[]).map(t => (
+          { key: 'usuarios',    label: <><IconUsers size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Usuarios"}</> },
+          { key: 'fiscal',      label: <><IconBuilding size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Datos Fiscales"}</> },
+          { key: 'salud',       label: <><IconStethoscope size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Salud"}</> },
+          { key: 'asistencia',  label: <><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Asistencia hoy"}</> },
+          { key: 'suscripcion', label: <><IconCreditCard size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Suscripción"}</> },
+        ] as { key: Tab; label: React.ReactNode }[]).map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className={tab === t.key ? 'btn btn-primary' : 'btn btn-secondary'}
             style={{ fontSize: '.82rem' }}>
@@ -328,7 +329,7 @@ export default function AdministradorPage() {
               <span className="spinner" /> Cargando usuarios…
             </div>
           ) : usuarios.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">👥</div><p>Sin usuarios</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconUsers size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin usuarios</p></div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
               {usuarios.map(u => {
@@ -351,7 +352,7 @@ export default function AdministradorPage() {
                     {/* Info */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '.88rem', fontWeight: 600, color: 'var(--text)' }}>{u.nombre || '—'}</span>
+                        <span style={{ fontSize: '.88rem', fontWeight: 600, color: 'var(--text)' }}>{u.nombre || '-'}</span>
                         <span className={`badge ${BADGE_ROL[u.rol] || 'badge-gray'}`}>{u.rol}</span>
                         {esSelf && <span className="badge badge-teal">Vos</span>}
                         {!u.activo && <span className="badge badge-gray">Inactivo</span>}
@@ -398,7 +399,7 @@ export default function AdministradorPage() {
                           disabled={esSelf}
                           title={esSelf ? 'No podés eliminar tu propio usuario' : 'Eliminar'}
                           onClick={() => setConfirmDel(u.id)}>
-                          🗑
+                          <IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" />
                         </button>
                       )}
                     </div>
@@ -416,7 +417,7 @@ export default function AdministradorPage() {
               onClick={e => { if (e.target === e.currentTarget) cerrarModal(); }}>
               <div className="card" style={{ width: '100%', maxWidth: '480px', maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem' }}>
                 <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.25rem' }}>
-                  {userForm.id ? '✏️ Editar usuario' : '+ Nuevo usuario'}
+                  {userForm.id ? <><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar usuario"}</> : '+ Nuevo usuario'}
                 </h3>
                 <div className="form-grid">
                   <div>
@@ -473,7 +474,7 @@ export default function AdministradorPage() {
                   </div>
                 </div>
                 {msgU && (
-                  <p style={{ fontSize: '.82rem', color: msgU.ok ? 'var(--green)' : 'var(--red)', marginTop: '.75rem' }}>
+                  <p className={`alert ${msgU.ok ? 'alert-success' : 'alert-error'}`} role={msgU.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem' }}>
                     {msgU.text}
                   </p>
                 )}
@@ -496,7 +497,7 @@ export default function AdministradorPage() {
         <>
         <div className="card" style={{ padding: '1.5rem', maxWidth: '560px' }}>
           <h3 style={{ fontSize: '.95rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.25rem' }}>
-            🏢 Datos Fiscales de la Empresa
+            <IconBuilding size={16} stroke={1.8} aria-hidden="true" className="ico" /> Datos Fiscales de la Empresa
           </h3>
 
           {loadingF ? (
@@ -518,7 +519,7 @@ export default function AdministradorPage() {
                 <div>
                   <label style={labelStyle}>Condición IVA</label>
                   <select className="select" value={fiscal.condicionIVA} onChange={setFF('condicionIVA')}>
-                    <option value="">— Seleccioná —</option>
+                    <option value="">Seleccioná</option>
                     {CONDICIONES_IVA.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
@@ -546,7 +547,7 @@ export default function AdministradorPage() {
               </div>
 
               {msgF && (
-                <p style={{ fontSize: '.82rem', color: msgF.ok ? 'var(--green)' : 'var(--red)' }}>
+                <p className={`alert ${msgF.ok ? 'alert-success' : 'alert-error'}`} role={msgF.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem' }}>
                   {msgF.text}
                 </p>
               )}
@@ -577,7 +578,7 @@ export default function AdministradorPage() {
 
           {/* Backup destacado */}
           <div className="card" style={{ padding:'1.25rem', border:'1px solid rgba(47,129,247,0.35)' }}>
-            <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.5rem' }}>☁ Backup de la planilla</p>
+            <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.5rem' }}><IconCloud size={16} stroke={1.8} aria-hidden="true" className="ico" /> Backup de la planilla</p>
             <p style={{ fontSize:'.82rem', color:'var(--text3)', marginBottom:'.75rem', lineHeight:1.6 }}>
               Copia de seguridad completa. El backup automático se activa con el trigger semanal.
             </p>
@@ -588,7 +589,7 @@ export default function AdministradorPage() {
             )}
             <div style={{ display:'flex', gap:'.5rem', flexWrap:'wrap' }}>
               <button className="btn btn-primary" style={{ fontSize:'.82rem' }} onClick={ejecutarBackup} disabled={backingUp}>
-                {backingUp ? <><span className="spinner" style={{width:10,height:10}}/> Ejecutando…</> : '☁ Hacer backup ahora'}
+                {backingUp ? <><span className="spinner" style={{width:10,height:10}}/> Ejecutando…</> : <><IconCloud size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Hacer backup ahora"}</>}
               </button>
               <button className="btn btn-secondary" style={{ fontSize:'.82rem' }} onClick={cargarSalud} disabled={loadingSalud}>
                 ↻ Actualizar
@@ -621,10 +622,10 @@ export default function AdministradorPage() {
               {/* Triggers */}
               {salud.triggers && (() => {
                 const t = salud.triggers as Record<string,boolean>;
-                const tick = (v: boolean) => v ? '✅' : '❌';
+                const tick = (v: boolean) => v ? <IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /> : <IconCircleX size={16} stroke={1.8} aria-hidden="true" className="ico" />;
                 return (
                   <div className="card" style={{ padding:'1.25rem' }}>
-                    <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.85rem' }}>⚡ Triggers automáticos</p>
+                    <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.85rem' }}><IconBolt size={16} stroke={1.8} aria-hidden="true" className="ico" /> Triggers automáticos</p>
                     <div style={{ display:'grid', gap:'.5rem', fontSize:'.85rem', color:'var(--text)' }}>
                       <div>{tick(t.backup)} &nbsp; Backup semanal (domingos 3:00 AM)</div>
                       <div>{tick(t.cierre)} &nbsp; Cierre de día (lun-vie 20:00)</div>
@@ -635,7 +636,7 @@ export default function AdministradorPage() {
                     <div style={{ display:'flex', gap:'.5rem', marginTop:'1rem' }}>
                       <button className="btn btn-secondary" style={{ fontSize:'.82rem' }}
                         onClick={instalarTodosLosTriggers} disabled={instalandoTodos}>
-                        {instalandoTodos ? <><span className="spinner" style={{width:10,height:10}}/> …</> : '⚡ Instalar todos los triggers'}
+                        {instalandoTodos ? <><span className="spinner" style={{width:10,height:10}}/> …</> : <><IconBolt size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Instalar todos los triggers"}</>}
                       </button>
                     </div>
                   </div>
@@ -644,11 +645,11 @@ export default function AdministradorPage() {
 
               {/* Estado */}
               <div className="card" style={{ padding:'1.25rem' }}>
-                <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.85rem' }}>📊 Estado</p>
+                <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.85rem' }}><IconChartBar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Estado</p>
                 <div style={{ display:'grid', gap:'.5rem', fontSize:'.85rem', color:'var(--text3)' }}>
-                  <div><strong style={{ color:'var(--text)' }}>Último backup:</strong> {String(salud.ultimoBackup || '—')}</div>
-                  <div><strong style={{ color:'var(--text)' }}>Última ubicación GPS:</strong> {String(salud.ultimaUbicacion || '—')}</div>
-                  <div><strong style={{ color:'var(--text)' }}>Consultado:</strong> {String(salud.fechaConsulta || '—')}</div>
+                  <div><strong style={{ color:'var(--text)' }}>Último backup:</strong> {String(salud.ultimoBackup || '-')}</div>
+                  <div><strong style={{ color:'var(--text)' }}>Última ubicación GPS:</strong> {String(salud.ultimaUbicacion || '-')}</div>
+                  <div><strong style={{ color:'var(--text)' }}>Consultado:</strong> {String(salud.fechaConsulta || '-')}</div>
                 </div>
                 {!!(salud.colecciones) && (
                   <div style={{ marginTop:'1rem' }}>
@@ -668,11 +669,11 @@ export default function AdministradorPage() {
                 )}
                 <div style={{ display:'flex', gap:'.5rem', marginTop:'1rem' }}>
                   <button className="btn btn-secondary" style={{ fontSize:'.82rem' }} onClick={ejecutarBackup} disabled={backingUp}>
-                    {backingUp ? <><span className="spinner" style={{width:10,height:10}}/> …</> : '⬆ Backup ahora'}
+                    {backingUp ? <><span className="spinner" style={{width:10,height:10}}/> …</> : <><IconUpload size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Backup ahora"}</>}
                   </button>
                   <button className="btn btn-secondary" style={{ fontSize:'.82rem' }}
                     onClick={instalarTodosLosTriggers} disabled={instalandoTodos}>
-                    {instalandoTodos ? <><span className="spinner" style={{width:10,height:10}}/> …</> : '⚡ Instalar todos'}
+                    {instalandoTodos ? <><span className="spinner" style={{width:10,height:10}}/> …</> : <><IconBolt size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Instalar todos"}</>}
                   </button>
                 </div>
               </div>
@@ -681,7 +682,7 @@ export default function AdministradorPage() {
 
           {/* Email de notificaciones */}
           <div className="card" style={{ padding:'1.25rem' }}>
-            <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.4rem' }}>📧 Email de notificaciones</p>
+            <p style={{ fontWeight:700, color:'var(--text)', marginBottom:'.4rem' }}><IconMail size={16} stroke={1.8} aria-hidden="true" className="ico" /> Email de notificaciones</p>
             <p style={{ fontSize:'.82rem', color:'var(--text3)', marginBottom:'.75rem' }}>
               Email donde recibís alertas de asistencia, vencimientos y gastos elevados.
             </p>
@@ -715,14 +716,14 @@ export default function AdministradorPage() {
             const dow = new Date().getDay();
             if (dow === 0 || dow === 6) return (
               <div className="card" style={{ textAlign:'center', padding:'3rem', color:'var(--text3)' }}>
-                <p style={{ fontSize:'2rem', marginBottom:'.5rem' }}>🏖️</p>
-                <p style={{ fontSize:'.95rem', fontWeight:600 }}>Fin de semana — sin asistencia</p>
+                <p style={{ fontSize:'2rem', marginBottom:'.5rem' }}><IconBeach size={20} stroke={1.8} aria-hidden="true" className="ico" /></p>
+                <p style={{ fontSize:'.95rem', fontWeight:600 }}>Fin de semana, sin asistencia</p>
               </div>
             );
             return loadingAH ? (
               <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
             ) : asistHoy.length === 0 ? (
-              <div className="empty-state"><div className="empty-icon">✅</div><p>Sin datos de asistencia hoy</p></div>
+              <div className="empty-state"><div className="empty-icon"><IconCircleCheck size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin datos de asistencia hoy</p></div>
             ) : (
               <div className="tabla-wrap">
                 <table className="tabla">
@@ -765,7 +766,7 @@ export default function AdministradorPage() {
           {loadingSusc ? (
             <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
           ) : !suscripcion ? (
-            <div className="empty-state"><div className="empty-icon">💳</div><p>Sin datos de suscripción</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconCreditCard size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin datos de suscripción</p></div>
           ) : (
             <div>
               {/* Card principal */}
@@ -800,7 +801,7 @@ export default function AdministradorPage() {
               {String(suscripcion.estado ?? '').toLowerCase() === 'vencida' && (
                 <div style={{ background:'var(--red-dim)', border:'1px solid rgba(239,68,68,.3)', borderRadius:'var(--radius)', padding:'1rem 1.25rem', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'1rem' }}>
                   <div>
-                    <p style={{ fontWeight:600, color:'var(--red)' }}>⚠️ Suscripción vencida</p>
+                    <p style={{ fontWeight:600, color:'var(--red)' }}><IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Suscripción vencida</p>
                     <p style={{ fontSize:'.82rem', color:'var(--text3)', marginTop:'.2rem' }}>Contactá al soporte para renovar.</p>
                   </div>
                   {!!(suscripcion.urlRenovar) && (

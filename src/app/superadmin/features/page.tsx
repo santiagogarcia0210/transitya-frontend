@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import api from '@/lib/api';
+import { IconSettings, IconCircleCheck, IconSquare } from '@tabler/icons-react';
 
 interface EmpresaOpt { id: string; nombre: string; plan: string; }
 
@@ -92,7 +93,7 @@ export default function FeaturesPage() {
     setSaving(true); setMsg(null);
     try {
       await api.put(`/api/superadmin/features/${selTenant}`, features);
-      setMsg({ text:'✅ Features guardadas correctamente.', ok:true });
+      setMsg({ text:'Features guardadas correctamente.', ok:true });
     } catch { setMsg({ text:'Error al guardar.', ok:false }); }
     setSaving(false);
   };
@@ -103,7 +104,7 @@ export default function FeaturesPage() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.25rem' }}>
         <div>
-          <div className="section-title">⚙️ Features</div>
+          <div className="section-title"><IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" /> Features</div>
           <div className="section-sub">Activar / desactivar módulos por empresa</div>
         </div>
       </div>
@@ -118,7 +119,7 @@ export default function FeaturesPage() {
               onChange={e => handleEmpresaChange(e.target.value)}>
               <option value="">Seleccioná una empresa…</option>
               {empresas.map(e => (
-                <option key={e.id} value={e.id}>{e.nombre} — {PLAN_LABEL[e.plan]||e.plan}</option>
+                <option key={e.id} value={e.id}>{e.nombre} - {PLAN_LABEL[e.plan]||e.plan}</option>
               ))}
             </select>
           </div>
@@ -162,7 +163,7 @@ export default function FeaturesPage() {
                     border:`1px solid ${isOn ? 'var(--green)' : 'var(--border)'}`,
                     borderRadius:'var(--radius)', background: isOn ? 'rgba(16,185,129,.07)' : 'var(--bg3)',
                     cursor:'pointer', textAlign:'left', transition:'all .15s' }}>
-                  <span style={{ fontSize:'1.1rem' }}>{isOn ? '✅' : '⬜'}</span>
+                  <span style={{ fontSize:'1.1rem' }}>{isOn ? <><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /></> : <><IconSquare size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}</span>
                   <div>
                     <div style={{ fontSize:'.82rem', fontWeight:600, color: isOn ? 'var(--green)' : 'var(--text2)' }}>
                       {FEATURE_LABEL[key]}
@@ -177,7 +178,7 @@ export default function FeaturesPage() {
           </div>
 
           {msg && (
-            <p style={{ fontSize:'.82rem', color: msg.ok ? 'var(--green)' : 'var(--amber)', marginBottom:'.75rem' }}>{msg.text}</p>
+            <p className={`alert ${msg.ok ? 'alert-success' : 'alert-warning'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginBottom:'.75rem' }}>{msg.text}</p>
           )}
 
           <button className="btn btn-primary" onClick={guardar} disabled={saving} style={{ minWidth:140 }}>
@@ -188,7 +189,7 @@ export default function FeaturesPage() {
 
       {!selTenant && !loading && (
         <div className="empty-state">
-          <div className="empty-icon">⚙️</div>
+          <div className="empty-icon"><IconSettings size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
           <p>Seleccioná una empresa para ver y editar sus features</p>
         </div>
       )}

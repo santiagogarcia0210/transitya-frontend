@@ -23,7 +23,7 @@ export default function MapaChoferes({ ubicaciones }: { ubicaciones: any[] }) {
       ubicaciones.forEach((u) => {
         if (!u.lat || !u.lng) return;
         L.marker([parseFloat(u.lat), parseFloat(u.lng)])
-          .bindPopup(`<b>🚐 ${u.id}</b>`)
+          .bindPopup(`<b>${u.id}</b>`)
           .addTo(map);
       });
 

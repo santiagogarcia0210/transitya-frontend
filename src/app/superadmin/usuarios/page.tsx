@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
+import { IconUsers, IconHelp, IconBuilding, IconPlayerPlay, IconChevronDown, IconBus, IconBriefcase, IconUser, IconCircleCheck, IconBan } from '@tabler/icons-react';
 
 interface Usuario {
   uid: string; email: string; displayName: string; nombre: string;
@@ -101,7 +102,7 @@ export default function UsuariosPage() {
     setAccionUid(uid); setMsg(null);
     try {
       await api.put(`/api/superadmin/usuarios/${uid}/estado`, { activo: isSusp });
-      setMsg({ text:`✅ Usuario ${isSusp ? 'activado' : 'suspendido'}.`, ok:true });
+      setMsg({ text:`Usuario ${isSusp ? 'activado' : 'suspendido'}.`, ok:true });
       cargar();
       if (detalle?.uid === uid) setDetalle(null);
     } catch { setMsg({ text:'Error al cambiar estado.', ok:false }); }
@@ -123,7 +124,7 @@ export default function UsuariosPage() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.25rem' }}>
         <div>
-          <div className="section-title">👥 Usuarios</div>
+          <div className="section-title"><IconUsers size={16} stroke={1.8} aria-hidden="true" className="ico" /> Usuarios</div>
           <div className="section-sub">
             {filtrados.length} usuario{filtrados.length !== 1 ? 's' : ''} en {grupos.length} empresa{grupos.length !== 1 ? 's' : ''}
           </div>
@@ -150,10 +151,7 @@ export default function UsuariosPage() {
       </div>
 
       {msg && (
-        <div style={{ background: msg.ok ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.1)',
-          border:`1px solid ${msg.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`,
-          borderRadius:'var(--radius)', padding:'.5rem .85rem', fontSize:'.82rem',
-          color: msg.ok ? 'var(--green)' : 'var(--red)', marginBottom:'.75rem' }}>
+        <div className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ background: msg.ok ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.1)', border:`1px solid ${msg.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`, borderRadius:'var(--radius)', padding:'.5rem .85rem', fontSize:'.82rem', marginBottom:'.75rem' }}>
           {msg.text}
         </div>
       )}
@@ -163,7 +161,7 @@ export default function UsuariosPage() {
           <span className="spinner" /> Cargando…
         </div>
       ) : grupos.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">👥</div><p>Sin usuarios</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconUsers size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin usuarios</p></div>
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:'.85rem' }}>
           {grupos.map(g => {
@@ -179,7 +177,7 @@ export default function UsuariosPage() {
                     borderBottom: isCollapsed ? 'none' : '1px solid var(--border)' }}
                   onClick={() => toggleCollapse(g.tenantId)}>
                   <div style={{ display:'flex', alignItems:'center', gap:'.65rem' }}>
-                    <span style={{ fontSize:'1rem' }}>{sinEmpresa ? '❓' : '🏢'}</span>
+                    <span style={{ fontSize:'1rem' }}>{sinEmpresa ? <><IconHelp size={16} stroke={1.8} aria-hidden="true" className="ico" /></> : <><IconBuilding size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}</span>
                     <div>
                       <div style={{ fontWeight:700, fontSize:'.9rem', color:'var(--text)' }}>
                         {sinEmpresa ? 'Sin empresa' : (g.empresa || g.tenantId)}
@@ -202,7 +200,7 @@ export default function UsuariosPage() {
                       </button>
                     )}
                     <span style={{ color:'var(--text3)', fontSize:'.82rem', minWidth:16, textAlign:'center' }}>
-                      {isCollapsed ? '▶' : '▼'}
+                      {isCollapsed ? <><IconPlayerPlay size={16} stroke={1.8} aria-hidden="true" className="ico" /></> : <><IconChevronDown size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}
                     </span>
                   </div>
                 </div>
@@ -221,7 +219,7 @@ export default function UsuariosPage() {
                             <tr key={uid}
                               style={{ borderBottom:'1px solid var(--border)', opacity: isSusp ? .55 : 1 }}>
                               <td style={{ padding:'8px 12px', width:24 }}>
-                                <span style={{ fontSize:'1rem' }}>{u.rol === 'chofer' ? '🚌' : u.rol === 'admin' ? '👔' : '👤'}</span>
+                                <span style={{ fontSize:'1rem' }}>{u.rol === 'chofer' ? <><IconBus size={16} stroke={1.8} aria-hidden="true" className="ico" /></> : u.rol === 'admin' ? <><IconBriefcase size={16} stroke={1.8} aria-hidden="true" className="ico" /></> : <><IconUser size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}</span>
                               </td>
                               <td style={{ padding:'8px 8px' }}>
                                 <div style={{ fontWeight:600, color:'var(--text)' }}>{nombre}</div>
@@ -229,7 +227,7 @@ export default function UsuariosPage() {
                               </td>
                               <td style={{ padding:'8px 8px' }}>
                                 <span className={`badge ${ROL_COLOR[u.rol]||'badge-gray'}`} style={{ fontSize:'.7rem' }}>
-                                  {ROL_LABEL[u.rol]||u.rol||'—'}
+                                  {ROL_LABEL[u.rol]||u.rol||'-'}
                                 </span>
                               </td>
                               <td style={{ padding:'8px 8px' }}>
@@ -238,7 +236,7 @@ export default function UsuariosPage() {
                                 </span>
                               </td>
                               <td style={{ padding:'8px 8px', color:'var(--text3)', fontSize:'.75rem', whiteSpace:'nowrap' }}>
-                                {u.lastSignIn ? new Date(u.lastSignIn).toLocaleDateString('es-AR') : '—'}
+                                {u.lastSignIn ? new Date(u.lastSignIn).toLocaleDateString('es-AR') : '-'}
                               </td>
                               <td style={{ padding:'8px 12px 8px 4px' }}>
                                 <div style={{ display:'flex', gap:'.3rem', justifyContent:'flex-end' }}>
@@ -273,7 +271,7 @@ export default function UsuariosPage() {
           onClick={e => { if (e.target === e.currentTarget) setDetalle(null); }}>
           <div className="card" style={{ width:'100%', maxWidth:480, maxHeight:'88vh', overflowY:'auto', padding:'1.5rem' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
-              <h3 style={{ fontSize:'1rem', fontWeight:700, color:'var(--text)' }}>👤 Detalle de usuario</h3>
+              <h3 style={{ fontSize:'1rem', fontWeight:700, color:'var(--text)' }}><IconUser size={16} stroke={1.8} aria-hidden="true" className="ico" /> Detalle de usuario</h3>
               <button className="btn btn-secondary btn-sm" onClick={() => setDetalle(null)}>✕</button>
             </div>
 
@@ -284,15 +282,15 @@ export default function UsuariosPage() {
             ) : detalle && (
               <div style={{ display:'flex', flexDirection:'column', gap:'.75rem' }}>
                 {([
-                  ['Nombre',    detalle.displayName || detalle.nombre || '—'],
+                  ['Nombre',    detalle.displayName || detalle.nombre || '-'],
                   ['Email',     detalle.email],
-                  ['Rol',       ROL_LABEL[detalle.rol]||detalle.rol||'—'],
-                  ['Empresa',   detalle.empresa || detalle.tenantId || '—'],
-                  ['Tenant ID', detalle.tenantId || '—'],
-                  ['Teléfono',  detalle.phoneNumber || '—'],
-                  ['Registrado', (detalle.createdAt||detalle.creadoEn) ? new Date(detalle.createdAt||detalle.creadoEn).toLocaleDateString('es-AR') : '—'],
-                  ['Último acceso', detalle.lastSignIn ? new Date(detalle.lastSignIn).toLocaleDateString('es-AR') : '—'],
-                  ['Estado',    (detalle.disabled || detalle.activo === false) ? '🔴 Suspendido' : '🟢 Activo'],
+                  ['Rol',       ROL_LABEL[detalle.rol]||detalle.rol||'-'],
+                  ['Empresa',   detalle.empresa || detalle.tenantId || '-'],
+                  ['Tenant ID', detalle.tenantId || '-'],
+                  ['Teléfono',  detalle.phoneNumber || '-'],
+                  ['Registrado', (detalle.createdAt||detalle.creadoEn) ? new Date(detalle.createdAt||detalle.creadoEn).toLocaleDateString('es-AR') : '-'],
+                  ['Último acceso', detalle.lastSignIn ? new Date(detalle.lastSignIn).toLocaleDateString('es-AR') : '-'],
+                  ['Estado',    (detalle.disabled || detalle.activo === false) ? 'Suspendido' : 'Activo'],
                 ] as [string,string][]).map(([k,v]) => (
                   <div key={k} style={{ display:'flex', justifyContent:'space-between', fontSize:'.84rem',
                     borderBottom:'1px solid var(--border)', paddingBottom:'.4rem' }}>
@@ -312,7 +310,7 @@ export default function UsuariosPage() {
                       toggleEstado(detalle.uid, isSusp);
                       setDetalle(null);
                     }}>
-                    {(detalle.disabled || detalle.activo === false) ? '✅ Activar' : '⛔ Suspender'}
+                    {(detalle.disabled || detalle.activo === false) ? <><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Activar"}</> : <><IconBan size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Suspender"}</>}
                   </button>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { IconCreditCard } from '@tabler/icons-react';
 
 interface Pago {
   id: string; tenantId: string; empresa: string;
@@ -13,7 +14,7 @@ interface EmpresaOpt { id: string; nombre: string; plan: string; fechaProximoCob
 const PLAN_LABEL: Record<string,string> = { esencial:'Esencial', pro:'Pro', flota:'Flota', prueba:'Prueba', basico:'Básico' };
 
 function diasBadge(fecha: string) {
-  if (!fecha) return <span className="badge badge-gray">—</span>;
+  if (!fecha) return <span className="badge badge-gray">-</span>;
   const dias = Math.ceil((new Date(fecha).getTime() - Date.now()) / 86400000);
   const cls  = dias > 10 ? 'badge-green' : dias > 0 ? 'badge-amber' : 'badge-red';
   return <span className={`badge ${cls}`}>{dias > 0 ? `${dias} días` : 'Vencida'}</span>;
@@ -64,7 +65,7 @@ export default function PagosPage() {
         monto: Number(form.monto), plan: form.plan, dias: Number(form.dias),
         metodo: form.metodo, observaciones: form.observaciones,
       });
-      setMsg({ text:'✅ Pago registrado y suscripción extendida.', ok:true });
+      setMsg({ text:'Pago registrado y suscripción extendida.', ok:true });
       setShowModal(false);
       setForm({ tenantId:'', monto:'', plan:'pro', dias:'30', metodo:'transferencia', observaciones:'' });
       cargar();
@@ -83,7 +84,7 @@ export default function PagosPage() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.25rem' }}>
         <div>
-          <div className="section-title">💳 Pagos</div>
+          <div className="section-title"><IconCreditCard size={16} stroke={1.8} aria-hidden="true" className="ico" /> Pagos</div>
           <div className="section-sub">
             {pagos.length} pago{pagos.length !== 1 ? 's' : ''}
             {totalFiltrado > 0 && <span style={{ marginLeft:'.5rem', color:'var(--green)', fontWeight:700 }}>· ${totalFiltrado.toLocaleString('es-AR')} cobrado</span>}
@@ -117,7 +118,7 @@ export default function PagosPage() {
           <span className="spinner" /> Cargando…
         </div>
       ) : pagos.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">💳</div><p>Sin pagos</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconCreditCard size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin pagos</p></div>
       ) : (
         <div style={{ overflowX:'auto' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'.82rem' }}>
@@ -133,25 +134,25 @@ export default function PagosPage() {
                 <tr key={p.id} style={{ borderBottom:'1px solid var(--border)' }}>
                   <td style={{ padding:'8px 10px', fontWeight:600, color:'var(--text)' }}>{p.empresa}</td>
                   <td style={{ padding:'8px 10px', color:'var(--text2)' }}>
-                    {p.fecha ? new Date(p.fecha).toLocaleDateString('es-AR') : '—'}
+                    {p.fecha ? new Date(p.fecha).toLocaleDateString('es-AR') : '-'}
                   </td>
                   <td style={{ padding:'8px 10px', fontWeight:700, color:'var(--green)' }}>
                     ${Number(p.monto||0).toLocaleString('es-AR')}
                   </td>
                   <td style={{ padding:'8px 10px' }}>
-                    <span className="badge badge-blue" style={{ fontSize:'.72rem' }}>{PLAN_LABEL[p.plan]||p.plan||'—'}</span>
+                    <span className="badge badge-blue" style={{ fontSize:'.72rem' }}>{PLAN_LABEL[p.plan]||p.plan||'-'}</span>
                   </td>
-                  <td style={{ padding:'8px 10px', color:'var(--text3)', fontSize:'.78rem' }}>{p.metodo||'—'}</td>
+                  <td style={{ padding:'8px 10px', color:'var(--text3)', fontSize:'.78rem' }}>{p.metodo||'-'}</td>
                   <td style={{ padding:'8px 10px' }}>
                     <span className={`badge ${p.estado==='pagado'?'badge-green':p.estado==='vencido'?'badge-red':'badge-amber'}`} style={{ fontSize:'.72rem' }}>
-                      {p.estado||'—'}
+                      {p.estado||'-'}
                     </span>
                   </td>
                   <td style={{ padding:'8px 10px' }}>
-                    {p.dias ? <span className="badge badge-teal" style={{ fontSize:'.72rem' }}>{p.dias}d</span> : '—'}
+                    {p.dias ? <span className="badge badge-teal" style={{ fontSize:'.72rem' }}>{p.dias}d</span> : '-'}
                   </td>
                   <td style={{ padding:'8px 10px', color:'var(--text3)', fontSize:'.75rem', maxWidth:120, overflow:'hidden', whiteSpace:'nowrap', textOverflow:'ellipsis' }}>
-                    {p.observaciones || '—'}
+                    {p.observaciones || '-'}
                   </td>
                 </tr>
               ))}
@@ -205,7 +206,7 @@ export default function PagosPage() {
                   onChange={e => setForm(f => ({ ...f, observaciones:e.target.value }))} /></div>
             </div>
             {msg && (
-              <p style={{ fontSize:'.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop:'.75rem' }}>{msg.text}</p>
+              <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>
             )}
             <div style={{ display:'flex', gap:'.75rem', marginTop:'1.25rem' }}>
               <button className="btn btn-secondary" style={{ flex:1 }} onClick={() => setShowModal(false)}>Cancelar</button>

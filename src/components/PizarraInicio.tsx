@@ -76,49 +76,13 @@ const pedirPizarra = (refrescar: boolean) =>
 
 /* ─── Piezas del contorno (todo CSS/SVG, sin imágenes externas) ───────── */
 
-/** Bandeja de la pizarra con cuatro marcadores y un borrador. Es decoración: va oculta a lectores de pantalla. */
-function Bandeja() {
-  const marcador = (x: number, giro: number, color: string) => (
-    <g transform={`translate(${x} 20) rotate(${giro} 32 6)`}>
-      <rect x="-6" y="3" width="9" height="6" rx="2" fill="#2a2f3a" />
-      <rect width="64" height="12" rx="5" fill={color} />
-      <rect x="16" width="24" height="12" fill="#ffffff" opacity=".88" />
-      <rect x="46" y="-1" width="20" height="14" rx="4" fill={color} />
-      <rect x="46" y="-1" width="20" height="14" rx="4" fill="#000" opacity=".28" />
-      <rect x="4" y="2" width="56" height="2" rx="1" fill="#ffffff" opacity=".4" />
-    </g>
-  );
-  return (
-    <div className="pz-bandeja" aria-hidden="true">
-      <svg className="pz-bandeja-items" viewBox="0 0 420 36" preserveAspectRatio="xMidYMax meet" focusable="false">
-        {marcador(18, -2, '#2563eb')}
-        {marcador(98, 1.5, '#dc2626')}
-        {marcador(178, -1, '#16a34a')}
-        {marcador(258, 2, '#1f2937')}
-        {/* borrador: base de fieltro oscura y cuerpo claro */}
-        <g transform="translate(346 15) rotate(-1 28 10)">
-          <rect y="9" width="56" height="12" rx="3" fill="#2b2f3a" />
-          <rect width="56" height="14" rx="4" fill="#e6e9ef" />
-          <rect x="4" y="3" width="48" height="2" rx="1" fill="#ffffff" opacity=".7" />
-          <rect x="8" y="8" width="40" height="3" rx="1.5" fill="#6d7ae0" opacity=".85" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-/** Marco de aluminio + superficie blanca con los cuatro tornillos. Lo usan el estado de carga y el normal. */
+/** Contenedor plano de la pizarra. Lo usan el estado de carga y el normal. */
 function Marco({ children, ocupado, raizRef }: { children: ReactNode; ocupado: boolean; raizRef: RefObject<HTMLElement | null> }) {
   return (
     <section className="pizarra" aria-labelledby="pizarra-titulo" aria-busy={ocupado} ref={raizRef}>
       <div className="pz-marco">
-        <span className="pz-tornillo pz-tornillo--a" aria-hidden="true" />
-        <span className="pz-tornillo pz-tornillo--b" aria-hidden="true" />
-        <span className="pz-tornillo pz-tornillo--c" aria-hidden="true" />
-        <span className="pz-tornillo pz-tornillo--d" aria-hidden="true" />
         <div className="pz-superficie">{children}</div>
-      </div>
-      <Bandeja />
+      </div>
     </section>
   );
 }

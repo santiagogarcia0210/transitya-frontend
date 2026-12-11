@@ -69,7 +69,7 @@ export default function ConfigPresupuestosPage() {
         </div>
       </div>
 
-      {msg && <p role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.84rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginBottom: '.9rem' }}>{msg.texto}</p>}
+      {msg && <p role={msg.ok ? 'status' : 'alert'} className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} style={{ fontSize: '.84rem', marginBottom: '.9rem' }}>{msg.texto}</p>}
       {cargando ? <div style={{ color: 'var(--text3)', padding: '2rem' }}><span className="spinner" /> Cargando…</div> : (
         <>
           <section className="card" style={{ padding: '1.1rem', marginBottom: '1.25rem' }}>

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { IconSpeakerphone } from '@tabler/icons-react';
 
 interface Comunicacion {
   id: string; asunto: string; mensaje: string; tipo: string;
@@ -57,7 +58,7 @@ export default function ComunicacionesPage() {
         tenantId: form.destinatario === 'empresa' ? form.tenantId : undefined,
         asunto: form.asunto.trim(), mensaje: form.mensaje.trim(), tipo: form.tipo,
       });
-      setMsg({ text:'✅ Comunicación enviada correctamente.', ok:true });
+      setMsg({ text:'Comunicación enviada correctamente.', ok:true });
       setShowForm(false);
       setForm({ destinatario:'todas', tenantId:'', asunto:'', mensaje:'', tipo:'info' });
       cargar();
@@ -69,17 +70,14 @@ export default function ComunicacionesPage() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.25rem' }}>
         <div>
-          <div className="section-title">📢 Comunicaciones</div>
+          <div className="section-title"><IconSpeakerphone size={16} stroke={1.8} aria-hidden="true" className="ico" /> Comunicaciones</div>
           <div className="section-sub">{lista.length} comunicación{lista.length !== 1 ? 'es' : ''} enviada{lista.length !== 1 ? 's' : ''}</div>
         </div>
         <button className="btn btn-primary" onClick={() => { setShowForm(true); setMsg(null); }}>+ Nueva comunicación</button>
       </div>
 
       {msg && !showForm && (
-        <div style={{ background: msg.ok ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.1)',
-          border:`1px solid ${msg.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`,
-          borderRadius:'var(--radius)', padding:'.5rem .85rem', fontSize:'.82rem',
-          color: msg.ok ? 'var(--green)' : 'var(--red)', marginBottom:'.75rem' }}>
+        <div className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ background: msg.ok ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.1)', border:`1px solid ${msg.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`, borderRadius:'var(--radius)', padding:'.5rem .85rem', fontSize:'.82rem', marginBottom:'.75rem' }}>
           {msg.text}
         </div>
       )}
@@ -101,9 +99,9 @@ export default function ComunicacionesPage() {
               <div>
                 <label style={L}>Tipo</label>
                 <select className="select" value={form.tipo} onChange={e => setForm(f => ({ ...f, tipo:e.target.value }))}>
-                  <option value="info">ℹ️ Info</option>
-                  <option value="advertencia">⚠️ Advertencia</option>
-                  <option value="alerta">🚨 Alerta</option>
+                  <option value="info">Info</option>
+                  <option value="advertencia">Advertencia</option>
+                  <option value="alerta">Alerta</option>
                 </select>
               </div>
             </div>
@@ -133,13 +131,13 @@ export default function ComunicacionesPage() {
           </div>
 
           {msg && (
-            <p style={{ fontSize:'.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop:'.75rem' }}>{msg.text}</p>
+            <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>
           )}
 
           <div style={{ display:'flex', gap:'.75rem', marginTop:'1rem' }}>
             <button className="btn btn-secondary" onClick={() => { setShowForm(false); setMsg(null); }}>Cancelar</button>
             <button className="btn btn-primary" onClick={enviar} disabled={saving} style={{ minWidth:130 }}>
-              {saving ? <><span className="spinner" style={{ width:12, height:12 }} /> Enviando…</> : '📢 Enviar'}
+              {saving ? <><span className="spinner" style={{ width:12, height:12 }} /> Enviando…</> : <><IconSpeakerphone size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Enviar"}</>}
             </button>
           </div>
         </div>
@@ -151,7 +149,7 @@ export default function ComunicacionesPage() {
           <span className="spinner" /> Cargando…
         </div>
       ) : lista.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">📢</div><p>Sin comunicaciones enviadas</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconSpeakerphone size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin comunicaciones enviadas</p></div>
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:'.65rem' }}>
           {lista.map(c => (
@@ -174,7 +172,7 @@ export default function ComunicacionesPage() {
                   </div>
                 </div>
                 <div style={{ fontSize:'.75rem', color:'var(--text3)', whiteSpace:'nowrap' }}>
-                  {(c.fecha||c.creadoEn) ? new Date(c.fecha||c.creadoEn).toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' }) : '—'}
+                  {(c.fecha||c.creadoEn) ? new Date(c.fecha||c.creadoEn).toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' }) : '-'}
                 </div>
               </div>
             </div>

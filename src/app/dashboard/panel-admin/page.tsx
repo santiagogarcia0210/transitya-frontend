@@ -4,6 +4,7 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import { useRequireAdmin } from '@/hooks/useRequireAdmin';
 import { ESTADO_UI, LABEL, OVERLAY, dmyAIso, mensajeError, textoDias } from '@/lib/administrativo';
+import { IconCompass, IconSettings, IconTrash } from '@tabler/icons-react';
 
 interface Ocurrencia {
   tareaId: string; titulo: string; obraSocial: string; notas: string; frecuencia: string;
@@ -121,10 +122,10 @@ export default function PanelAdminPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🧭 Panel administrativo</h2>
+          <h2 className="section-title"><IconCompass size={16} stroke={1.8} aria-hidden="true" className="ico" /> Panel administrativo</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>Todo lo que hay que hacer, en una sola pantalla. Empezá por lo rojo.</p>
         </div>
-        <button className="btn btn-secondary" onClick={abrirGestion}>⚙️ Tareas recurrentes</button>
+        <button className="btn btn-secondary" onClick={abrirGestion}><IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" /> Tareas recurrentes</button>
       </div>
 
       {loading || !panel ? (
@@ -274,7 +275,7 @@ export default function PanelAdminPage() {
                 </div>
                 <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }}
                   onClick={() => { setError(''); setForm({ ...t, fecha: dmyAIso(t.fecha) }); }}>Editar</button>
-                <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }} onClick={() => borrarTarea(t)}>🗑</button>
+                <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }} onClick={() => borrarTarea(t)}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               </div>
             ))}
           </div>

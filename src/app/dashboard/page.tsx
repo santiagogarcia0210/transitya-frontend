@@ -7,6 +7,7 @@ import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import PizarraInicio from '@/components/PizarraInicio';
 import BarraDatos from '@/components/BarraDatos';
 import type { SegmentoDato } from '@/components/BarraDatos';
+import { IconCar, IconClipboardList, IconMap, IconCashOff, IconBus, IconAlertTriangle, IconRoad, IconCircleCheck, IconCircleX, IconCash, IconMapPin, IconUser, IconReceipt, IconChartBar, IconCalendar, IconNotes, IconFileText, IconRefresh, IconFolder, IconPackage, IconBike, IconUsers, IconUsersGroup, IconCalendarEvent } from '@tabler/icons-react';
 
 /* ─── Tipos ─────────────────────────────────────────────────────────── */
 
@@ -44,26 +45,26 @@ const fmtK = (n:number) => { if(Math.abs(n)>=1_000_000)return`$${(n/1_000_000).t
 
 /* ─── Módulos grid ───────────────────────────────────────────────────── */
 
-interface ModCard { href:string; icon:string; nombre:string; desc:string; tipos?:string[]; }
+interface ModCard { href:string; icon:React.ReactNode; nombre:string; desc:string; tipos?:string[]; }
 const MODULOS: ModCard[] = [
-  { href:'/dashboard/registro',           icon:'👤', nombre:'Registro',          desc:'Alta y baja de beneficiarios' },
-  { href:'/dashboard/asistencia',         icon:'✅', nombre:'Asistencia',         desc:'Control diario de presencias' },
-  { href:'/dashboard/egresos',            icon:'💸', nombre:'Egresos',            desc:'Gastos y comprobantes' },
-  { href:'/dashboard/ingresos',           icon:'💰', nombre:'Ingresos',           desc:'Facturación y cobros' },
-  { href:'/dashboard/remitos',            icon:'🧾', nombre:'Remitos',            desc:'Remitos de combustible' },
-  { href:'/dashboard/reportes-km',        icon:'📊', nombre:'Reportes KM',        desc:'Kilometraje y combustible' },
-  { href:'/dashboard/vencimientos',       icon:'📅', nombre:'Vencimientos',       desc:'Documentos por vencer' },
-  { href:'/dashboard/planilla-incluir',   icon:'📝', nombre:'Planilla Incluir',   desc:'Planilla de asistencia mensual', tipos:['transporte_escolar'] },
-  { href:'/dashboard/dj-esc107',          icon:'📄', nombre:'DJ ESC 107',         desc:'Declaración jurada ANDIS', tipos:['transporte_escolar'] },
-  { href:'/dashboard/cambio-transporte',  icon:'🔄', nombre:'Cambio Transporte',  desc:'Notas de cambio de prestador', tipos:['transporte_escolar'] },
-  { href:'/dashboard/presentacion-docs',  icon:'📁', nombre:'Presentación Docs',  desc:'Documentos presentados', tipos:['transporte_escolar'] },
-  { href:'/dashboard/envios',             icon:'📦', nombre:'Envíos',             desc:'Gestión de paquetes', tipos:['paqueteria'] },
-  { href:'/dashboard/repartidores',       icon:'🚴', nombre:'Repartidores',       desc:'Personal de reparto', tipos:['paqueteria'] },
-  { href:'/dashboard/clientes',           icon:'👥', nombre:'Clientes',           desc:'Cartera de clientes', tipos:['paqueteria'] },
-  { href:'/dashboard/rutas',              icon:'🗺️', nombre:'Rutas',              desc:'Planificación de rutas', tipos:['paqueteria'] },
-  { href:'/dashboard/viajes',             icon:'🚕', nombre:'Viajes',             desc:'Gestión de traslados', tipos:['traslado'] },
-  { href:'/dashboard/pasajeros',          icon:'🧑‍🤝‍🧑', nombre:'Pasajeros',          desc:'Registro de pasajeros', tipos:['traslado'] },
-  { href:'/dashboard/reservas',           icon:'🗓️', nombre:'Reservas',           desc:'Reservas de viajes', tipos:['traslado'] },
+  { href:'/dashboard/registro',           icon:<IconUser size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Registro',          desc:'Alta y baja de beneficiarios' },
+  { href:'/dashboard/asistencia',         icon:<IconCircleCheck size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Asistencia',         desc:'Control diario de presencias' },
+  { href:'/dashboard/egresos',            icon:<IconCashOff size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Egresos',            desc:'Gastos y comprobantes' },
+  { href:'/dashboard/ingresos',           icon:<IconCash size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Ingresos',           desc:'Facturación y cobros' },
+  { href:'/dashboard/remitos',            icon:<IconReceipt size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Remitos',            desc:'Remitos de combustible' },
+  { href:'/dashboard/reportes-km',        icon:<IconChartBar size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Reportes KM',        desc:'Kilometraje y combustible' },
+  { href:'/dashboard/vencimientos',       icon:<IconCalendar size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Vencimientos',       desc:'Documentos por vencer' },
+  { href:'/dashboard/planilla-incluir',   icon:<IconNotes size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Planilla Incluir',   desc:'Planilla de asistencia mensual', tipos:['transporte_escolar'] },
+  { href:'/dashboard/dj-esc107',          icon:<IconFileText size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'DJ ESC 107',         desc:'Declaración jurada ANDIS', tipos:['transporte_escolar'] },
+  { href:'/dashboard/cambio-transporte',  icon:<IconRefresh size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Cambio Transporte',  desc:'Notas de cambio de prestador', tipos:['transporte_escolar'] },
+  { href:'/dashboard/presentacion-docs',  icon:<IconFolder size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Presentación Docs',  desc:'Documentos presentados', tipos:['transporte_escolar'] },
+  { href:'/dashboard/envios',             icon:<IconPackage size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Envíos',             desc:'Gestión de paquetes', tipos:['paqueteria'] },
+  { href:'/dashboard/repartidores',       icon:<IconBike size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Repartidores',       desc:'Personal de reparto', tipos:['paqueteria'] },
+  { href:'/dashboard/clientes',           icon:<IconUsers size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Clientes',           desc:'Cartera de clientes', tipos:['paqueteria'] },
+  { href:'/dashboard/rutas',              icon:<IconMap size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Rutas',              desc:'Planificación de rutas', tipos:['paqueteria'] },
+  { href:'/dashboard/viajes',             icon:<IconCar size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Viajes',             desc:'Gestión de traslados', tipos:['traslado'] },
+  { href:'/dashboard/pasajeros',          icon:<IconUsersGroup size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Pasajeros',          desc:'Registro de pasajeros', tipos:['traslado'] },
+  { href:'/dashboard/reservas',           icon:<IconCalendarEvent size={18} stroke={1.8} aria-hidden="true" className="ico" />, nombre:'Reservas',           desc:'Reservas de viajes', tipos:['traslado'] },
 ];
 
 /* ─── Mapa inline ────────────────────────────────────────────────────── */
@@ -93,13 +94,13 @@ function MapaChoferes({ ubicaciones, fullscreen }: { ubicaciones:UbicChofer[]; f
       // Agregar nuevos
       ubicaciones.forEach(u => {
         if (!u.lat || !u.lng) return;
-        const color = u.online ? '#10b981' : '#ef4444';
+        const color = u.online ? '#0B6E4A' : '#A61E14';
         const icon = L.divIcon({
-          html: `<div style="background:${color};width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">🚐</div>`,
+          html: `<div style="background:${color};width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"/></svg></div>`,
           className:'', iconSize:[30,30], iconAnchor:[15,15],
         });
         const marker = L.marker([u.lat, u.lng], { icon })
-          .bindPopup(`<b>${u.nombre}</b>${u.vehiculo?`<br>${u.vehiculo}`:''}${u.hace?`<br>⏱ ${u.hace}`:''}`)
+          .bindPopup(`<b>${u.nombre}</b>${u.vehiculo?`<br>${u.vehiculo}`:''}${u.hace?`<br>${u.hace}`:''}`)
           .addTo(mapInst.current as L.Map);
         marksRef.current.push(marker);
       });
@@ -150,7 +151,7 @@ function ChoferDashboard({ perfil }: { perfil: PerfilChofer }) {
         background:'var(--bg3)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', marginBottom:12 }}>
         <div style={{ width:44, height:44, borderRadius:'50%', background:'rgba(47,129,247,0.15)',
           display:'flex', alignItems:'center', justifyContent:'center', fontSize:20, flexShrink:0 }}>
-          🚗
+          <IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" />
         </div>
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ fontSize:'1rem', fontWeight:700, color:'var(--text)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
@@ -183,8 +184,8 @@ function ChoferDashboard({ perfil }: { perfil: PerfilChofer }) {
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8, marginBottom:12 }}>
         {([
           { label:'hoy',       value:'0 km',   color:'var(--blue)' },
-          { label:'velocidad', value:'— km/h', color:'var(--green)' },
-          { label:'GPS',       value:'📍',     color:'var(--text3)' },
+          { label:'velocidad', value:'- km/h', color:'var(--green)' },
+          { label:'GPS',       value:<IconMapPin size={18} stroke={1.8} aria-hidden="true" className="ico" />,     color:'var(--text3)' },
         ] as { label:string; value:string; color:string }[]).map((s,i) => (
           <div key={i} style={{ background:'var(--bg3)', borderRadius:10, padding:10, textAlign:'center' }}>
             <div style={{ fontSize:18, fontWeight:800, color:s.color }}>{s.value}</div>
@@ -198,19 +199,19 @@ function ChoferDashboard({ perfil }: { perfil: PerfilChofer }) {
         <button className="btn btn-primary"
           style={{ flexDirection:'column', height:66, gap:4 }}
           onClick={() => router.push('/dashboard/asistencia')}>
-          <span style={{ fontSize:18 }}>📋</span>
+          <span style={{ fontSize:18 }}><IconClipboardList size={20} stroke={1.8} aria-hidden="true" className="ico" /></span>
           <span style={{ fontSize:12 }}>Asistencia</span>
         </button>
         <button className="btn btn-primary"
-          style={{ flexDirection:'column', height:66, gap:4, background:'linear-gradient(135deg,#1a73e8,#0d47a1)' }}
+          style={{ flexDirection:'column', height:66, gap:4, background:'var(--blue)' }}
           onClick={() => router.push('/dashboard/mi-ruta')}>
-          <span style={{ fontSize:18 }}>🗺</span>
+          <span style={{ fontSize:18 }}><IconMap size={20} stroke={1.8} aria-hidden="true" className="ico" /></span>
           <span style={{ fontSize:12 }}>Mi ruta</span>
         </button>
         <button className="btn btn-secondary"
           style={{ flexDirection:'column', height:66, gap:4 }}
           onClick={() => router.push('/dashboard/egresos')}>
-          <span style={{ fontSize:18 }}>💸</span>
+          <span style={{ fontSize:18 }}><IconCashOff size={20} stroke={1.8} aria-hidden="true" className="ico" /></span>
           <span style={{ fontSize:12 }}>Egresos</span>
         </button>
       </div>
@@ -218,7 +219,7 @@ function ChoferDashboard({ perfil }: { perfil: PerfilChofer }) {
       {perfil.vehiculo && (
         <div style={{ padding:'.65rem 1rem', background:'var(--bg3)', borderRadius:'var(--radius)',
           fontSize:'.82rem', color:'var(--text3)' }}>
-          🚐 {perfil.vehiculo}
+          <IconBus size={20} stroke={1.8} aria-hidden="true" className="ico" /> {perfil.vehiculo}
         </div>
       )}
     </div>
@@ -441,7 +442,7 @@ export default function DashboardPage() {
   );
   if (error) return (
     <div style={{ display:'flex', alignItems:'center', gap:'.75rem', color:'var(--red)', paddingTop:'2rem' }}>
-      ⚠️ {error}
+      <IconAlertTriangle size={20} stroke={1.8} aria-hidden="true" className="ico" /> {error}
       <button className="btn btn-secondary" onClick={fetchTablero} style={{ fontSize:'.8rem' }}>Reintentar</button>
     </div>
   );
@@ -460,7 +461,7 @@ export default function DashboardPage() {
       sub: plural(tab.egresosMes,'registro','registros') },
     { id:'t-ingresos', etiqueta:'Facturado pagado', valor:fmtK(tab.totalPagadoMes), tono:'green',
       sub:`Presentado: ${fmtK(tab.totalPresentadoMes)}` },
-    { id:'t-km',       etiqueta:'Km del mes', valor: tab.kmMes>0 ? <>{tab.kmMes.toLocaleString('es-AR')}<span className="databar-unidad"> km</span></> : '—', tono:'purple',
+    { id:'t-km',       etiqueta:'Km del mes', valor: tab.kmMes>0 ? <>{tab.kmMes.toLocaleString('es-AR')}<span className="databar-unidad"> km</span></> : '-', tono:'purple',
       sub: tab.combustibleMes>0 ? `${tab.combustibleMes.toFixed(0)} L` : 'Sin reportes' },
     { id:'t-saldo',    etiqueta:'Saldo del mes', valor:`${saldo>=0?'+':''}${fmt(saldo)}`, tono: saldo>=0 ? 'green' : 'red', largo:true,
       desglose:[
@@ -485,7 +486,7 @@ export default function DashboardPage() {
               <img src={tab.empresaLogo} alt="Empresa" className="inicio-logo" />
             ) : (
               <div className="inicio-logo inicio-logo--iniciales">
-                {(tab.empresaNombre || 'T').split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase() || '🚐'}
+                {(tab.empresaNombre || 'T').split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase() || <><IconBus size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}
               </div>
             )}
             <div className="inicio-cab-texto">
@@ -497,11 +498,11 @@ export default function DashboardPage() {
           {/* Semáforo reportes KM — los mismos chips de siempre, ahora en la línea de la cabecera */}
           {tab.estadoChoferes.length > 0 && (
             <div className="inicio-chips" role="group" aria-label="Reporte KM hoy">
-              <span className="inicio-chips-titulo">🛣 Reporte KM hoy</span>
+              <span className="inicio-chips-titulo"><IconRoad size={16} stroke={1.8} aria-hidden="true" className="ico" /> Reporte KM hoy</span>
               {tab.estadoChoferes.map((ch,i) => (
                 <div key={ch.nombre||i} className={`inicio-chip ${ch.tieneReporte ? 'inicio-chip--ok' : 'inicio-chip--falta'}`}
                   title={`${ch.nombre||ch.usuario}: ${ch.tieneReporte ? 'ya cargó los km de hoy' : 'todavía no cargó los km de hoy'}`}>
-                  <span className="inicio-chip-icono">{ch.tieneReporte ? '✅' : '❌'}</span>
+                  <span className="inicio-chip-icono">{ch.tieneReporte ? <><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /></> : <><IconCircleX size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}</span>
                   <div className="inicio-chip-texto">
                     <div className="inicio-chip-nombre">{ch.nombre||ch.usuario}</div>
                     {ch.vehiculo && <div className="inicio-chip-veh">{ch.vehiculo}</div>}
@@ -526,20 +527,20 @@ export default function DashboardPage() {
       {/* Últimos movimientos — debajo de la pizarra; sin datos, una línea fina */}
       {movimientos.length===0 ? (
         <p className="movs-linea">
-          <span>📋 <strong>Últimos movimientos — {tab.mesNombre}</strong></span>
+          <span><IconClipboardList size={20} stroke={1.8} aria-hidden="true" className="ico" /> <strong>Últimos movimientos, {tab.mesNombre}</strong></span>
           <span>Sin movimientos registrados este mes</span>
         </p>
       ) : (
         <div style={{ marginBottom:'1.5rem' }}>
           <div className="card">
             <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)', marginBottom:'.85rem' }}>
-              📋 Últimos movimientos — {tab.mesNombre}
+              <IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Últimos movimientos, {tab.mesNombre}
             </p>
             <div style={{ display:'flex', flexDirection:'column', gap:'.35rem' }}>
               {movimientos.map((m,i)=>(
                 <div key={m.id||i} style={{ display:'flex', alignItems:'center', gap:'.75rem',
                   padding:'.4rem .5rem', borderRadius:'var(--radius)', background:'var(--bg4)' }}>
-                  <span style={{ fontSize:'.95rem', flexShrink:0 }}>{m.tipo==='ingreso'?'💰':'💸'}</span>
+                  <span style={{ fontSize:'.95rem', flexShrink:0 }}>{m.tipo==='ingreso'?<><IconCash size={16} stroke={1.8} aria-hidden="true" className="ico" /></>:<><IconCashOff size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}</span>
                   <div style={{ flex:1, minWidth:0 }}>
                     <p style={{ fontSize:'.82rem', color:'var(--text)', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                       {m.concepto||(m.tipo==='ingreso'?'Ingreso':'Egreso')}
@@ -562,7 +563,7 @@ export default function DashboardPage() {
         <div className="card" style={{ marginBottom:'1.5rem', padding:'1rem' }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'.75rem' }}>
             <div>
-              <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)' }}>📍 Choferes en tiempo real</p>
+              <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)' }}><IconMapPin size={16} stroke={1.8} aria-hidden="true" className="ico" /> Choferes en tiempo real</p>
               <p style={{ fontSize:'.72rem', color:'var(--text3)' }}>
                 {ubicaciones.filter(u=>u.online).length} en línea · actualiza cada 30 s
               </p>
@@ -589,7 +590,7 @@ export default function DashboardPage() {
       {/* Asistencia hoy */}
       {asistHoy.length > 0 && (
         <div className="card" style={{ marginBottom:'1.5rem' }}>
-          <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)', marginBottom:'.75rem' }}>✅ Asistencia hoy por chofer</p>
+          <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)', marginBottom:'.75rem' }}><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /> Asistencia hoy por chofer</p>
           <div className="tabla-wrap">
             <table className="tabla">
               <thead>

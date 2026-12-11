@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { fechaDMY, fechaISO, ordenarPorFechaDesc } from '@/lib/fechas';
 import Button from '@/components/ui/Button';
+import { IconReceipt, IconTrash, IconPencil, IconRobot, IconPaperclip, IconAlertTriangle, IconSearch, IconPrinter } from '@tabler/icons-react';
 
 const TIPOS_COMB    = ['Nafta Super', 'Nafta Premium', 'Diesel', 'Gasoil', 'GNC', 'Otro'];
 const MIMES_VALIDOS = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -293,7 +294,7 @@ export default function RemitosPage() {
       {/* Header */}
       <div className="section-header">
         <div>
-          <h2 className="section-title">🧾 Remitos</h2>
+          <h2 className="section-title"><IconReceipt size={16} stroke={1.8} aria-hidden="true" className="ico" /> Remitos</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             {filtrados.length} registro{filtrados.length !== 1 ? 's' : ''} ·{' '}
             <strong style={{ color: 'var(--blue)' }}>{fmt(totalMonto)}</strong>
@@ -307,7 +308,7 @@ export default function RemitosPage() {
 
       {/* Tabs */}
       <div style={{ display:'flex', gap:'.35rem', marginBottom:'1.25rem', borderBottom:'1px solid var(--border)', paddingBottom:'.75rem' }}>
-        {([{key:'lista',label:'🧾 Remitos'},{key:'pdf',label:'🖨️ PDF / Imprimir'}] as {key:'lista'|'pdf';label:string}[]).map(t=>(
+        {([{key:'lista',label:<><IconReceipt size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Remitos"}</>},{key:'pdf',label:<><IconPrinter size={16} stroke={1.8} aria-hidden="true" className="ico" />{" PDF / Imprimir"}</>}] as {key:'lista'|'pdf';label:React.ReactNode}[]).map(t=>(
           <button key={t.key} className={tabActivo===t.key?'btn btn-primary':'btn btn-secondary'}
             style={{fontSize:'.82rem'}} onClick={()=>setTabActivo(t.key)}>{t.label}</button>
         ))}
@@ -350,7 +351,7 @@ export default function RemitosPage() {
         </div>
       ) : filtrados.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-icon">🧾</div>
+          <div className="empty-icon"><IconReceipt size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
           <p>Sin remitos registrados</p>
         </div>
       ) : (
@@ -398,7 +399,7 @@ export default function RemitosPage() {
                 </div>
               ) : (
                 <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }}
-                  onClick={ev => { ev.stopPropagation(); setConfirmDelete(r.id); }}>🗑</button>
+                  onClick={ev => { ev.stopPropagation(); setConfirmDelete(r.id); }}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -414,7 +415,7 @@ export default function RemitosPage() {
           onClick={e => { if (e.target === e.currentTarget) cerrarModal(); }}>
           <div className="card modal-content" style={{ width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem' }}>
             <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.25rem' }}>
-              {form.id ? '✏️ Editar remito' : '+ Nuevo remito'}
+              {form.id ? <><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar remito"}</> : '+ Nuevo remito'}
             </h3>
 
             <div className="form-grid">
@@ -464,7 +465,7 @@ export default function RemitosPage() {
                 <div>
                   <label style={labelStyle}>Tipo combustible</label>
                   <select className="select" value={form.tipoCombustible} onChange={setF('tipoCombustible')}>
-                    <option value="">—</option>
+                    <option value="">-</option>
                     {TIPOS_COMB.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
@@ -488,7 +489,7 @@ export default function RemitosPage() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '.4rem' }}>
                   <label style={labelStyle}>Comprobante</label>
                   <Button variant="secondary" size="sm" loading={scanning} onClick={escanear}>
-                    {!scanning && '🤖 Escanear con IA'}
+                    {!scanning && <><IconRobot size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Escanear con IA"}</>}
                     {scanning && 'Escaneando…'}
                   </Button>
                 </div>
@@ -502,7 +503,7 @@ export default function RemitosPage() {
                   {previewUrl
                     ? <img src={previewUrl} alt="comprobante"
                         style={{ maxHeight: '120px', maxWidth: '100%', borderRadius: 'var(--radius)', objectFit: 'contain' }} />
-                    : '📎 Clic para adjuntar imagen'}
+                    : <><IconPaperclip size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Clic para adjuntar imagen"}</>}
                 </div>
                 {archivo && (
                   <p style={{ fontSize: '.75rem', color: 'var(--text3)', marginTop: '.3rem' }}>{archivo.name}</p>
@@ -515,7 +516,7 @@ export default function RemitosPage() {
               <div style={{ background: 'var(--amber-dim)', border: '1px solid var(--amber)',
                 borderRadius: 'var(--radius)', padding: '.75rem 1rem', marginTop: '1rem',
                 fontSize: '.82rem', color: 'var(--amber)' }}>
-                ⚠️ Ya existe un remito con el mismo N° y CUIT. ¿Querés guardarlo igual?
+                <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Ya existe un remito con el mismo N° y CUIT. ¿Querés guardarlo igual?
                 <div style={{ display: 'flex', gap: '.5rem', marginTop: '.5rem' }}>
                   <button className="btn btn-primary" style={{ fontSize: '.78rem', padding: '.3rem .75rem' }}
                     onClick={() => { setDupWarning(false); guardar(true); }}>Sí, guardar igual</button>
@@ -529,12 +530,12 @@ export default function RemitosPage() {
               <div style={{ background: 'var(--amber-dim)', border: '1px solid var(--amber)',
                 borderRadius: 'var(--radius)', padding: '.75rem 1rem', marginTop: '1rem',
                 fontSize: '.82rem', color: 'var(--amber)' }}>
-                ⚠️ Revisá los datos extraídos: {scanWarnings.join(' · ')}
+                <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Revisá los datos extraídos: {scanWarnings.join(' · ')}
               </div>
             )}
 
             {msg && (
-              <p style={{ fontSize: '.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop: '.75rem' }}>
+              <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem' }}>
                 {msg.text}
               </p>
             )}
@@ -576,17 +577,17 @@ export default function RemitosPage() {
               <input type="date" className="input" style={{ width:155 }} value={pdfHasta} onChange={e=>setPdfHasta(e.target.value)}/>
             </div>
             <button className="btn btn-secondary" onClick={buscarPdf} disabled={loadingPdf}>
-              {loadingPdf ? <><span className="spinner" style={{width:12,height:12}}/> Buscando…</> : '🔍 Buscar'}
+              {loadingPdf ? <><span className="spinner" style={{width:12,height:12}}/> Buscando…</> : <><IconSearch size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Buscar"}</>}
             </button>
             {pdfData.length > 0 && (
-              <button className="btn btn-primary" onClick={() => window.print()}>🖨️ Imprimir / PDF</button>
+              <button className="btn btn-primary" onClick={() => window.print()}><IconPrinter size={16} stroke={1.8} aria-hidden="true" className="ico" /> Imprimir / PDF</button>
             )}
           </div>
 
           {loadingPdf ? (
             <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
           ) : pdfData.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">🖨️</div><p>Seleccioná filtros y buscá para ver los remitos a imprimir</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconPrinter size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Seleccioná filtros y buscá para ver los remitos a imprimir</p></div>
           ) : (
             <div id="remitos-pdf-content">
               {/* Encabezado del PDF */}
@@ -611,12 +612,12 @@ export default function RemitosPage() {
                     {pdfData.map(r=>(
                       <tr key={r.id}>
                         <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem' }}>{fechaDMY(r.fecha)}</td>
-                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', fontFamily:'monospace' }}>{r.nroRemito||'—'}</td>
-                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', fontWeight:500 }}>{r.razonSocial||'—'}</td>
-                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', fontFamily:'monospace', fontSize:'.78rem' }}>{r.cuit||'—'}</td>
-                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem' }}>{r.chofer||'—'}</td>
-                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', textAlign:'right' }}>{r.combustible>0?r.combustible.toLocaleString('es-AR'):'—'}</td>
-                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', textAlign:'right', fontWeight:700 }}>{r.monto>0?fmt(r.monto):'—'}</td>
+                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', fontFamily:'monospace' }}>{r.nroRemito||'-'}</td>
+                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', fontWeight:500 }}>{r.razonSocial||'-'}</td>
+                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', fontFamily:'monospace', fontSize:'.78rem' }}>{r.cuit||'-'}</td>
+                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem' }}>{r.chofer||'-'}</td>
+                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', textAlign:'right' }}>{r.combustible>0?r.combustible.toLocaleString('es-AR'):'-'}</td>
+                        <td style={{ border:'1px solid var(--border)', padding:'.45rem .75rem', textAlign:'right', fontWeight:700 }}>{r.monto>0?fmt(r.monto):'-'}</td>
                       </tr>
                     ))}
                   </tbody>

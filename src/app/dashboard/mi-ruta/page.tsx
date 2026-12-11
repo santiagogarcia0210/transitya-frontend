@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import api from '@/lib/api';
+import { IconMap, IconAlertTriangle, IconClock, IconMapPin, IconCircleCheck, IconCircleX } from '@tabler/icons-react';
 
 interface Parada {
   orden:          number;
@@ -54,14 +55,14 @@ function MapaRuta({ paradas }: { paradas: Parada[] }) {
       conGPS.forEach(p => {
         if (!p.lat || !p.lng) return;
         const icon = (L.divIcon as Function)({
-          html: `<div style="background:var(--blue,#2f81f7);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)">${p.orden}</div>`,
+          html: `<div style="background:var(--blue,#2563C9);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)">${p.orden}</div>`,
           className: '', iconSize: [28, 28], iconAnchor: [14, 14],
         });
         const marker = (L.marker as Function)([p.lat, p.lng], { icon })
           .bindPopup(`<b>${p.orden}. ${p.nombre}</b><br>${p.domicilio}${
             (p.horaIngreso && p.horaEgreso)
-              ? '<br>🕐 ' + (p.tieneHorariosEspeciales ? 'Variable' : p.horaIngreso + ' - ' + p.horaEgreso)
-              : p.horarioTurno ? '<br>🕐 ' + p.horarioTurno : ''
+              ? '<br>' + (p.tieneHorariosEspeciales ? 'Variable' : p.horaIngreso + ' - ' + p.horaEgreso)
+              : p.horarioTurno ? '<br>' + p.horarioTurno : ''
           }`)
           .addTo(mapInst.current as L.Map);
         marksRef.current.push(marker);
@@ -70,7 +71,7 @@ function MapaRuta({ paradas }: { paradas: Parada[] }) {
       // Draw polyline connecting stops in order
       if (conGPS.length > 1) {
         const coords = conGPS.map(p => [p.lat!, p.lng!] as [number, number]);
-        const line = (L.polyline as Function)(coords, { color: '#2f81f7', weight: 2, opacity: 0.6 })
+        const line = (L.polyline as Function)(coords, { color: '#2563C9', weight: 2, opacity: 0.6 })
           .addTo(mapInst.current as L.Map);
         marksRef.current.push(line);
       }
@@ -141,7 +142,7 @@ export default function MiRutaPage() {
         }
       }
       await api.put(`/api/beneficiarios/${p.fsId || p.beneficiarioId}/gps`, latLng);
-      setGpsMsg({ id: p.beneficiarioId, text: '✅ GPS actualizado.', ok: true });
+      setGpsMsg({ id: p.beneficiarioId, text: 'GPS actualizado.', ok: true });
       await cargar(fecha);
     } catch {
       setGpsMsg({ id: p.beneficiarioId, text: 'Error al guardar GPS.', ok: false });
@@ -165,7 +166,7 @@ export default function MiRutaPage() {
       }
     }
     setGeocodando(false);
-    setGpsMsg({ id: 'bulk', text: `✅ ${ok} de ${pendientes.length} geolocalizados.`, ok: true });
+    setGpsMsg({ id: 'bulk', text: `${ok} de ${pendientes.length} geolocalizados.`, ok: true });
     await cargar(fecha);
   };
 
@@ -175,7 +176,7 @@ export default function MiRutaPage() {
       {/* Header */}
       <div className="section-header">
         <div>
-          <h2 className="section-title">🗺️ Mi ruta</h2>
+          <h2 className="section-title"><IconMap size={16} stroke={1.8} aria-hidden="true" className="ico" /> Mi ruta</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             Hoja de ruta diaria
           </p>
@@ -202,7 +203,7 @@ export default function MiRutaPage() {
         <div style={{ background: 'var(--red-dim)', border: '1px solid rgba(239,68,68,.3)',
           borderRadius: 'var(--radius)', padding: '.65rem .85rem', fontSize: '.82rem',
           color: 'var(--red)', marginBottom: '1rem' }}>
-          ⚠️ {errLoad}
+          <IconAlertTriangle size={20} stroke={1.8} aria-hidden="true" className="ico" /> {errLoad}
         </div>
       )}
 
@@ -237,7 +238,7 @@ export default function MiRutaPage() {
             </div>
           ) : (
             <div className="card" style={{ padding: '1rem', marginBottom: '1rem', textAlign: 'center', color: 'var(--text3)', fontSize: '.84rem' }}>
-              Sin coordenadas GPS — geocodificá las paradas para ver el mapa.
+              Sin coordenadas GPS, geocodificá las paradas para ver el mapa.
             </div>
           )}
 
@@ -251,11 +252,11 @@ export default function MiRutaPage() {
               >
                 {geocodando
                   ? <><span className="spinner" style={{ width: 12, height: 12, borderWidth: '2px' }} /> Geocodificando…</>
-                  : `📍 Geocodificar ${ruta.sinGPS} pendiente${ruta.sinGPS !== 1 ? 's' : ''}`}
+                  : `Geocodificar ${ruta.sinGPS} pendiente${ruta.sinGPS !== 1 ? 's' : ''}`}
               </button>
               {gpsMsg?.id === 'bulk' && (
                 <span style={{ marginLeft: '1rem', fontSize: '.8rem',
-                  color: gpsMsg.ok ? 'var(--green)' : 'var(--red)' }}>
+                  color: gpsMsg.ok ? 'var(--green)' : 'var(--red)' }}>{gpsMsg.ok ? <IconCircleCheck size={14} stroke={1.8} aria-hidden="true" className="ico" /> : <IconCircleX size={14} stroke={1.8} aria-hidden="true" className="ico" />}{' '}
                   {gpsMsg.text}
                 </span>
               )}
@@ -265,7 +266,7 @@ export default function MiRutaPage() {
           {/* Lista de paradas */}
           {ruta.total === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">🗺️</div>
+              <div className="empty-icon"><IconMap size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
               <p>Sin paradas asignadas para esta fecha</p>
             </div>
           ) : (
@@ -291,11 +292,11 @@ export default function MiRutaPage() {
                       {p.nombre}
                     </div>
                     <div style={{ fontSize: '.78rem', color: 'var(--text3)', marginTop: '.1rem' }}>
-                      {p.domicilio || '—'}
+                      {p.domicilio || '-'}
                       {(p.horaIngreso && p.horaEgreso) ? (
-                        <span style={{ marginLeft: '.4rem' }}>· 🕐 {p.tieneHorariosEspeciales ? 'Variable' : `${p.horaIngreso} - ${p.horaEgreso}`}</span>
+                        <span style={{ marginLeft: '.4rem' }}>· <IconClock size={16} stroke={1.8} aria-hidden="true" className="ico" /> {p.tieneHorariosEspeciales ? 'Variable' : `${p.horaIngreso} - ${p.horaEgreso}`}</span>
                       ) : p.horarioTurno ? (
-                        <span style={{ marginLeft: '.4rem' }}>· 🕐 {p.horarioTurno}</span>
+                        <span style={{ marginLeft: '.4rem' }}>· <IconClock size={16} stroke={1.8} aria-hidden="true" className="ico" /> {p.horarioTurno}</span>
                       ) : null}
                     </div>
                     {!p.tieneGPS && (
@@ -304,8 +305,7 @@ export default function MiRutaPage() {
                       </div>
                     )}
                     {gpsMsg?.id === p.beneficiarioId && (
-                      <div style={{ fontSize: '.72rem', marginTop: '.2rem',
-                        color: gpsMsg.ok ? 'var(--green)' : 'var(--red)' }}>
+                      <div className={`alert ${gpsMsg.ok ? 'alert-success' : 'alert-error'}`} role={gpsMsg.ok ? 'status' : 'alert'} style={{ fontSize: '.72rem', marginTop: '.2rem' }}>
                         {gpsMsg.text}
                       </div>
                     )}
@@ -318,7 +318,7 @@ export default function MiRutaPage() {
                       style={{ fontSize: '.72rem', padding: '.3rem .6rem' }}
                       onClick={() => actualizarGPS(p)}
                     >
-                      📍 {p.tieneGPS ? 'Reubic.' : 'GPS'}
+                      <IconMapPin size={20} stroke={1.8} aria-hidden="true" className="ico" /> {p.tieneGPS ? 'Reubic.' : 'GPS'}
                     </button>
                   </div>
                 </div>
@@ -330,7 +330,7 @@ export default function MiRutaPage() {
 
       {!loading && !ruta && !errLoad && (
         <div className="empty-state">
-          <div className="empty-icon">🗺️</div>
+          <div className="empty-icon"><IconMap size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
           <p>Seleccioná una fecha para ver tu ruta</p>
         </div>
       )}

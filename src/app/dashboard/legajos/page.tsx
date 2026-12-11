@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { IconCamera } from '@tabler/icons-react';
+import { IconCamera, IconInfoCircle, IconFolders, IconSettings, IconTrash } from '@tabler/icons-react';
 import LecturaIA from '@/components/LecturaIA';
 import FichaClinica from '@/components/FichaClinica';
 import api from '@/lib/api';
@@ -83,7 +83,7 @@ function ModalDocumento({ form, setForm, onCerrar, onGuardar, guardando, error }
           <div><label style={LABEL}>Notas</label>
             <input className="input" value={form.notas} placeholder="Opcional…" onChange={e => set('notas', e.target.value)} /></div>
         </div>
-        {req?.notas && <p style={{ fontSize: '.74rem', color: 'var(--text3)', marginTop: '.75rem' }}>ℹ️ {req.notas}</p>}
+        {req?.notas && <p style={{ fontSize: '.74rem', color: 'var(--text3)', marginTop: '.75rem' }}><IconInfoCircle size={20} stroke={1.8} aria-hidden="true" className="ico" /> {req.notas}</p>}
         {error && <p style={{ fontSize: '.82rem', color: 'var(--red)', marginTop: '.75rem' }}>{error}</p>}
         <div style={{ display: 'flex', gap: '.75rem', marginTop: '1.25rem' }}>
           <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onCerrar}>Cancelar</button>
@@ -239,13 +239,13 @@ export default function LegajosPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🗂️ Carpeta de pacientes</h2>
+          <h2 className="section-title"><IconFolders size={16} stroke={1.8} aria-hidden="true" className="ico" /> Carpeta de pacientes</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             {cont.completas} de {carpetas.length} carpetas completas
             {cont.vencidos > 0 && <span style={{ color: 'var(--red)' }}> · {cont.vencidos} con documentos vencidos</span>}
           </p>
         </div>
-        <Link className="btn btn-secondary" href="/dashboard/requisitos-os">⚙️ Requisitos por obra social</Link>
+        <Link className="btn btn-secondary" href="/dashboard/requisitos-os"><IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" /> Requisitos por obra social</Link>
       </div>
 
       {!loading && !hayRequisitos && (
@@ -281,7 +281,7 @@ export default function LegajosPage() {
           <span className="spinner" /> Cargando carpetas…
         </div>
       ) : filtradas.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">🗂️</div><p>No hay carpetas en esta vista</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconFolders size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>No hay carpetas en esta vista</p></div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
           {filtradas.map(c => {
@@ -386,7 +386,7 @@ export default function LegajosPage() {
                       </div>
                       {d.archivoUrl && <a className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }} href={d.archivoUrl} target="_blank" rel="noreferrer">Ver</a>}
                       <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }} onClick={() => abrirEdicion(d, null)}>Editar</button>
-                      <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }} onClick={() => eliminarDoc(d.id)}>🗑</button>
+                      <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem' }} onClick={() => eliminarDoc(d.id)}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                     </div>
                   ))}
                 </div>

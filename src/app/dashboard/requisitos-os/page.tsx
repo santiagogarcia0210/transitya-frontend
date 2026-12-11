@@ -7,6 +7,7 @@ import {
   CATEGORIA_UI, LABEL, mensajeError,
   type Categoria, type ObraSocial, type Requisito, type TipoVenc,
 } from '@/lib/administrativo';
+import { IconClipboardList, IconTrash } from '@tabler/icons-react';
 
 const CATEGORIAS: Categoria[] = ['paciente', 'prestador', 'mensual'];
 const AYUDA: Record<Categoria, string> = {
@@ -130,7 +131,7 @@ export default function RequisitosOSPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">📋 Requisitos por obra social</h2>
+          <h2 className="section-title"><IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Requisitos por obra social</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             Qué documentación pide cada obra social y cuánto dura. La <Link href="/dashboard/legajos" style={{ color: 'var(--text2)', textDecoration: 'underline' }}>Carpeta de pacientes</Link> se arma con esto.
           </p>
@@ -147,7 +148,7 @@ export default function RequisitosOSPage() {
             Hay requisitos listos con Incluir Salud, PAMI, OSPRERA y Subsidio IPSST. Los de Incluir Salud, OSPRERA y Subsidio IPSST salen de documentos oficiales; PAMI es un borrador. Cargalos y después corregí lo que no coincida con lo que te piden en la práctica.
           </p>
           <button className="btn btn-primary" onClick={cargarBorrador}>Cargar borrador</button>
-          {msg && <p style={{ fontSize: '.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop: '.75rem' }}>{msg.text}</p>}
+          {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem' }}>{msg.text}</p>}
         </div>
       ) : (
         <>
@@ -166,7 +167,7 @@ export default function RequisitosOSPage() {
               </button>
             </div>
           )}
-          {avisoSemilla && <p style={{ fontSize: '.82rem', color: avisoSemilla.ok ? 'var(--green)' : 'var(--red)', marginBottom: '.75rem' }}>{avisoSemilla.text}</p>}
+          {avisoSemilla && <p className={`alert ${avisoSemilla.ok ? 'alert-success' : 'alert-error'}`} role={avisoSemilla.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginBottom: '.75rem' }}>{avisoSemilla.text}</p>}
 
           <div style={{ display: 'flex', gap: '.35rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
             {obras.map(o => (
@@ -239,7 +240,7 @@ export default function RequisitosOSPage() {
                           onChange={e => updReq(i, 'notas', e.target.value)} />
                       </div>
                       <button className="btn btn-secondary" style={{ fontSize: '.72rem', padding: '.3rem .6rem', alignSelf: 'flex-start' }}
-                        onClick={() => upd(o => { o.requisitos.splice(i, 1); })}>🗑</button>
+                        onClick={() => upd(o => { o.requisitos.splice(i, 1); })}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                     </div>
                   ))}
                 </div>
@@ -258,7 +259,7 @@ export default function RequisitosOSPage() {
                   {guardando ? <><span className="spinner" style={{ width: 12, height: 12 }} />Guardando…</> : 'Guardar cambios'}
                 </button>
               </div>
-              {msg && <p style={{ fontSize: '.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop: '.75rem', textAlign: 'right' }}>{msg.text}</p>}
+              {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem', textAlign: 'right' }}>{msg.text}</p>}
             </div>
           )}
         </>

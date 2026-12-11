@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import dynamic from 'next/dynamic';
+import { IconSparkles, IconRuler } from '@tabler/icons-react';
 
 const MapaRecorrido = dynamic(() => import('@/components/MapaRecorrido'), { ssr: false });
 
@@ -45,33 +46,33 @@ export default function RecorridosPage() {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-white">Recorridos</h2>
+        <h2 className="text-2xl font-bold text-[var(--text)]">Recorridos</h2>
         {beneficiarios.length >= 3 && (
           <button
             onClick={optimizar}
             disabled={loadingIA}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition disabled:opacity-50"
+            className="bg-[var(--cobalto)] hover:opacity-90 text-[var(--nieve)] px-4 py-2 rounded-lg transition disabled:opacity-50"
           >
-            {loadingIA ? 'Consultando IA...' : '✨ Optimizar con IA'}
+            {loadingIA ? 'Consultando IA...' : <><IconSparkles size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Optimizar con IA"}</>}
           </button>
         )}
       </div>
       {optimizado && (
-        <div className="bg-gray-900 rounded-xl p-4 mb-4">
-          <p className="text-white">📏 {optimizado.distancia_estimada_km} km estimados</p>
-          <p className="text-gray-400 text-sm mt-1">{optimizado.explicacion}</p>
+        <div className="bg-[var(--bg3)] border border-[var(--border)] rounded-xl p-4 mb-4">
+          <p className="text-[var(--text)]"><IconRuler size={20} stroke={1.8} aria-hidden="true" className="ico" /> {optimizado.distancia_estimada_km} km estimados</p>
+          <p className="text-[var(--text2)] text-sm mt-1">{optimizado.explicacion}</p>
         </div>
       )}
-      <div className="bg-gray-900 rounded-xl overflow-hidden mb-4" style={{ height: '400px' }}>
+      <div className="bg-[var(--bg3)] border border-[var(--border)] rounded-xl overflow-hidden mb-4" style={{ height: '400px' }}>
         <MapaRecorrido paradas={paradasOrdenadas} />
       </div>
       <div className="space-y-2">
         {paradasOrdenadas.map((b: any, i: number) => (
-          <div key={b.id} className="bg-gray-900 rounded-xl p-4 flex items-center gap-4">
-            <span className="text-purple-400 font-bold text-lg w-8">{i + 1}</span>
+          <div key={b.id} className="bg-[var(--bg3)] border border-[var(--border)] rounded-xl p-4 flex items-center gap-4">
+            <span className="text-[var(--cobalto)] font-bold text-lg w-8">{i + 1}</span>
             <div>
-              <p className="text-white font-medium">{b.nombre || 'Sin nombre'}</p>
-              <p className="text-gray-400 text-sm">{b.domicilio || 'Sin domicilio'}</p>
+              <p className="text-[var(--text)] font-medium">{b.nombre || 'Sin nombre'}</p>
+              <p className="text-[var(--text2)] text-sm">{b.domicilio || 'Sin domicilio'}</p>
             </div>
           </div>
         ))}

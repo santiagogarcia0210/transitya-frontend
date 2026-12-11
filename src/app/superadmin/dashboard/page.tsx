@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { IconCircleX, IconChartBar, IconAlertTriangle, IconCircleCheck, IconCreditCard, IconBuilding, IconBan, IconUsers, IconCash } from '@tabler/icons-react';
 
 const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const PLAN_LABEL: Record<string,string> = { esencial:'Esencial', pro:'Pro', flota:'Flota', prueba:'Prueba', basico:'Básico' };
@@ -36,7 +37,7 @@ export default function SADashboard() {
         || (err as {message?: string})?.message
         || 'Error desconocido';
       const status = (err as {response?: {status?: number}})?.response?.status;
-      setError(status ? `${status} — ${msg}` : msg);
+      setError(status ? `${status}, ${msg}` : msg);
     }
     setLoading(false);
   }, []);
@@ -53,7 +54,7 @@ export default function SADashboard() {
     <div style={{ padding:'2rem' }}>
       <div style={{ background:'rgba(239,68,68,.1)', border:'1px solid rgba(239,68,68,.3)',
         borderRadius:'var(--radius)', padding:'1rem 1.25rem', marginBottom:'1rem' }}>
-        <div style={{ fontWeight:700, color:'var(--red)', marginBottom:'.35rem' }}>❌ Error al cargar el dashboard</div>
+        <div style={{ fontWeight:700, color:'var(--red)', marginBottom:'.35rem' }}><IconCircleX size={16} stroke={1.8} aria-hidden="true" className="ico" /> Error al cargar el dashboard</div>
         <code style={{ fontSize:'.8rem', color:'var(--text2)', fontFamily:'monospace' }}>{error}</code>
       </div>
       <button className="btn btn-secondary" onClick={cargar}>↻ Reintentar</button>
@@ -61,7 +62,7 @@ export default function SADashboard() {
   );
 
   if (!data) return (
-    <div className="empty-state"><div className="empty-icon">📊</div><p>Sin datos</p></div>
+    <div className="empty-state"><div className="empty-icon"><IconChartBar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin datos</p></div>
   );
 
   const mesKeys = Object.keys(data.nuevasPorMes);
@@ -72,7 +73,7 @@ export default function SADashboard() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.5rem' }}>
         <div>
-          <div className="section-title">📊 Dashboard</div>
+          <div className="section-title"><IconChartBar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Dashboard</div>
           <div className="section-sub">Vista global de la plataforma</div>
         </div>
         <button className="btn btn-secondary" style={{ fontSize:'.8rem' }} onClick={cargar}>↻ Actualizar</button>
@@ -81,11 +82,11 @@ export default function SADashboard() {
       {/* KPIs */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:'1rem', marginBottom:'1.5rem' }}>
         {[
-          { l:'Total empresas',  v:data.totalEmpresas, c:'var(--blue)',   icon:'🏢' },
-          { l:'Activas',         v:data.activas,       c:'var(--green)',  icon:'✅' },
-          { l:'Suspendidas',     v:data.suspendidas,   c:'var(--red)',    icon:'⛔' },
-          { l:'Usuarios',        v:data.totalUsuarios, c:'var(--purple)', icon:'👥' },
-          { l:'Ingresos del mes',v:`$${(data.ingresosMes||0).toLocaleString('es-AR')}`, c:'var(--amber)', icon:'💰' },
+          { l:'Total empresas',  v:data.totalEmpresas, c:'var(--blue)',   icon:<IconBuilding size={18} stroke={1.8} aria-hidden="true" className="ico" /> },
+          { l:'Activas',         v:data.activas,       c:'var(--green)',  icon:<IconCircleCheck size={18} stroke={1.8} aria-hidden="true" className="ico" /> },
+          { l:'Suspendidas',     v:data.suspendidas,   c:'var(--red)',    icon:<IconBan size={18} stroke={1.8} aria-hidden="true" className="ico" /> },
+          { l:'Usuarios',        v:data.totalUsuarios, c:'var(--purple)', icon:<IconUsers size={18} stroke={1.8} aria-hidden="true" className="ico" /> },
+          { l:'Ingresos del mes',v:`$${(data.ingresosMes||0).toLocaleString('es-AR')}`, c:'var(--amber)', icon:<IconCash size={18} stroke={1.8} aria-hidden="true" className="ico" /> },
         ].map(s => (
           <div key={s.l} className="stat-card">
             <p className="stat-label">{s.icon} {s.l}</p>
@@ -139,11 +140,11 @@ export default function SADashboard() {
         {/* Por vencer */}
         <div className="card">
           <div className="card-title" style={{ marginBottom:'.75rem' }}>
-            ⚠️ Por vencer (7 días)
+            <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Por vencer (7 días)
             <span style={{ marginLeft:'.5rem', fontSize:'.75rem', color:'var(--text3)' }}>{data.porVencer.length} empresa{data.porVencer.length !== 1 ? 's' : ''}</span>
           </div>
           {data.porVencer.length === 0
-            ? <p style={{ color:'var(--green)', fontSize:'.84rem' }}>✅ Ninguna empresa por vencer</p>
+            ? <p style={{ color:'var(--green)', fontSize:'.84rem' }}><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /> Ninguna empresa por vencer</p>
             : data.porVencer.map(e => (
               <div key={e.tenantId} style={{ display:'flex', justifyContent:'space-between', alignItems:'center',
                 padding:'.5rem 0', borderBottom:'1px solid var(--border)', fontSize:'.82rem' }}>
@@ -159,7 +160,7 @@ export default function SADashboard() {
 
         {/* Últimos pagos */}
         <div className="card">
-          <div className="card-title" style={{ marginBottom:'.75rem' }}>💳 Últimos pagos</div>
+          <div className="card-title" style={{ marginBottom:'.75rem' }}><IconCreditCard size={16} stroke={1.8} aria-hidden="true" className="ico" /> Últimos pagos</div>
           {data.ultimosPagos.length === 0
             ? <p style={{ color:'var(--text3)', fontSize:'.84rem' }}>Sin pagos registrados</p>
             : data.ultimosPagos.map((p, i) => (

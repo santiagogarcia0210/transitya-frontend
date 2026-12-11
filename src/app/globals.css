@@ -1202,34 +1202,31 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 
 /* ═══════════════════════════════════════════════════════════════════════
    PIZARRA DEL INICIO (solo admin)
-   Una pizarra blanca real sobre el tema oscuro: marco de aluminio, superficie clara con brillo,
-   tornillos y bandeja con marcadores. Todo con CSS y un SVG chico; sin imágenes externas.
-   Adentro, un mosaico pastel por tema. Rojo = vencido / ya pasó, ámbar = próximo / pendiente:
+   Pizarra plana del Inicio: superficie blanca con borde fino y un mosaico Hielo por tema.
+   Rojo = vencido / ya pasó, ámbar = próximo / pendiente:
    el color siempre va acompañado de una palabra (Vencida, Próxima, Sin cargar…).
 
    Cabe en pantalla: PizarraInicio.tsx mide dónde arranca el tablero (--pz-arriba) y acá se le resta
-   lo de abajo (--pz-abajo: superficie, marco y bandeja). Cada mosaico tiene un alto máximo y su
+   lo de abajo (--pz-abajo: superficie y respiro). Cada mosaico tiene un alto máximo y su
    cuerpo scrollea por su cuenta, con el título, el contador y los enlaces siempre a la vista.
    ═══════════════════════════════════════════════════════════════════════ */
 :root {
   /* superficie y tinta de la pizarra (se mantienen claras aunque la app sea oscura) */
-  --pz-tinta: #1b2340;          /* texto principal: 14:1 sobre blanco */
-  --pz-tinta-2: #444e6b;        /* texto secundario: 7.5:1 sobre blanco */
-  --pz-superficie: #f4f6f9;
-  --pz-borde: #c4cbd8;
-  --pz-enlace: #1e3a9f;
-  /* aluminio del marco y de la bandeja */
-  --pz-alu-1: #f8fafb; --pz-alu-2: #cdd3da; --pz-alu-3: #eef1f4; --pz-alu-4: #aab3be;
+  --pz-tinta: #0D1B33;          /* Medianoche: 16:1 sobre blanco */
+  --pz-tinta-2: #3F4F6B;        /* texto secundario: 8:1 sobre blanco */
+  --pz-superficie: #F7FAFD;
+  --pz-borde: #D3E7F7;
+  --pz-enlace: #1B4DA6;
   /* un pastel por mosaico: celeste, lila, menta, durazno, rosa */
-  --pz-km: #d4e8ff;  --pz-km-tinta: #123a73;
-  --pz-adm: #e2dcff; --pz-adm-tinta: #35288a;
-  --pz-doc: #d1f0e3; --pz-doc-tinta: #0f5a3a;
-  --pz-cor: #ffe2cc; --pz-cor-tinta: #7a3a0a;
-  --pz-com: #fbd9e8; --pz-com-tinta: #7d1d4d;
+  --pz-km: #DCEBF7;  --pz-km-tinta: #0D1B33;
+  --pz-adm: #DCEBF7; --pz-adm-tinta: #0D1B33;
+  --pz-doc: #DCEBF7; --pz-doc-tinta: #0D1B33;
+  --pz-cor: #DCEBF7; --pz-cor-tinta: #0D1B33;
+  --pz-com: #DCEBF7; --pz-com-tinta: #0D1B33;
   /* urgencia (texto sobre fondo claro: todos ≥ 5.5:1) */
-  --pz-rojo: #b3261e;  --pz-rojo-fondo: #fde8e5;  --pz-rojo-borde: #efb0a8;  --pz-rojo-solido: #c62828;
-  --pz-ambar: #7a4a00; --pz-ambar-fondo: #fff2d0; --pz-ambar-borde: #efd391;  --pz-ambar-solido: #ffb300;
-  --pz-verde: #15663a; --pz-verde-solido: #1b7f45;
+  --pz-rojo: #A61E14;  --pz-rojo-fondo: #fde8e5;  --pz-rojo-borde: #efb0a8;  --pz-rojo-solido: #A61E14;
+  --pz-ambar: #7a4a00; --pz-ambar-fondo: #fff2d0; --pz-ambar-borde: #efd391;  --pz-ambar-solido: #7A4A00;
+  --pz-verde: #0B6E4A; --pz-verde-solido: #0B6E4A;
 }
 
 .pizarra {
@@ -1239,55 +1236,13 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 }
 .pz-solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Marco de aluminio con bisel (delgado, para ahorrar alto) */
-.pz-marco {
-  position: relative; padding: 10px; border-radius: 16px;
-  background: linear-gradient(160deg, var(--pz-alu-1) 0%, var(--pz-alu-2) 32%, var(--pz-alu-3) 55%, var(--pz-alu-4) 100%);
-  box-shadow:
-    inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0, 0, 0, .28), inset 2px 0 2px rgba(255, 255, 255, .5), inset -2px 0 2px rgba(0, 0, 0, .12),
-    0 0 0 1px rgba(0, 0, 0, .4), 0 2px 5px rgba(0, 0, 0, .35), 0 12px 26px rgba(0, 0, 0, .38);
-}
-/* Tornillos en las cuatro esquinas */
-.pz-tornillo {
-  position: absolute; width: 5px; height: 5px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #b4bcc6 55%, #7d8691 100%);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(0, 0, 0, .2);
-}
-.pz-tornillo::after {
-  content: ''; position: absolute; left: 1px; right: 1px; top: 50%; height: 1px; margin-top: -.5px;
-  background: rgba(45, 55, 70, .85); transform: rotate(var(--giro, 0deg));
-}
-.pz-tornillo--a { top: 3px; left: 3px; --giro: 35deg; }
-.pz-tornillo--b { top: 3px; right: 3px; --giro: -20deg; }
-.pz-tornillo--c { bottom: 3px; left: 3px; --giro: 70deg; }
-.pz-tornillo--d { bottom: 3px; right: 3px; --giro: 10deg; }
-
-/* Superficie blanca con leve brillo; es el contenedor que decide cuántas columnas entran */
+.pz-marco { position: relative; }
+/* Superficie plana: es el contenedor que decide cuántas columnas entran */
 .pz-superficie {
-  position: relative; isolation: isolate; container: pizarra / inline-size;
-  padding: .55rem .7rem .7rem; border-radius: 8px; color: var(--pz-tinta);
-  background: radial-gradient(120% 90% at 18% 0%, #ffffff 0%, var(--pz-superficie) 58%, #eceff3 100%);
-  box-shadow: inset 0 2px 5px rgba(20, 30, 50, .2), inset 0 0 0 1px rgba(20, 30, 50, .14);
+  position: relative; container: pizarra / inline-size;
+  padding: .9rem 1rem 1rem; border-radius: 16px; color: var(--pz-tinta);
+  background: var(--bg3); border: 1px solid var(--border);
 }
-.pz-superficie::before {      /* brillo en diagonal, por debajo del contenido */
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 50%, transparent 62%);
-  opacity: .55;
-}
-
-/* Bandeja para marcadores (baja) */
-.pz-bandeja {
-  position: relative; width: min(78%, 480px); height: 24px; margin: -2px auto 0;
-  border-radius: 0 0 14px 14px / 0 0 10px 10px;
-  background: linear-gradient(180deg, var(--pz-alu-1) 0%, var(--pz-alu-2) 45%, var(--pz-alu-4) 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0, 0, 0, .35), 0 6px 12px rgba(0, 0, 0, .4);
-}
-.pz-bandeja::before {         /* el canal donde apoyan los marcadores */
-  content: ''; position: absolute; left: 8px; right: 8px; top: 4px; bottom: 4px; border-radius: 5px;
-  background: linear-gradient(180deg, #98a1ad 0%, #d6dbe1 70%, #e8ebef 100%);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
-}
-.pz-bandeja-items { position: absolute; left: 8px; right: 8px; bottom: 4px; width: calc(100% - 16px); height: calc(100% + 1px); overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); }
 
 /* Cabecera de la pizarra (va dentro del marco): título y resumen en la misma línea */
 .pz-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .75rem; margin-bottom: .55rem; }
@@ -1303,15 +1258,15 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 .pz-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 34px; padding: 0 .8rem;
   font: inherit; font-size: .82rem; font-weight: 600; color: var(--pz-tinta); background: #fff;
-  border: 1px solid #98a2b3; border-radius: 10px; cursor: pointer; box-shadow: 0 1px 2px rgba(20, 30, 70, .12);
+  border: 1px solid var(--cobalto); border-radius: 999px; cursor: pointer;
   transition: background-color .15s, box-shadow .15s;
 }
-.pz-btn:hover:not(:disabled) { background: #eef1f7; box-shadow: 0 2px 4px rgba(20, 30, 70, .16); }
+.pz-btn:hover:not(:disabled) { background: var(--bg2); }
 .pz-btn:disabled { cursor: default; opacity: .7; }
-.pz-btn .spinner { width: 16px; height: 16px; border-color: #c3cad6; border-top-color: #3b3fd8; }
+.pz-btn .spinner { width: 16px; height: 16px; border-color: #c3cad6; border-top-color: #2563C9; }
 .pz-aviso { margin: 0 0 .5rem; padding: .4rem .7rem; font-size: .8rem; color: var(--pz-ambar); background: var(--pz-ambar-fondo); border: 1px solid var(--pz-ambar-borde); border-radius: 10px; }
 .pz-cargando { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 0; font-size: .9rem; color: var(--pz-tinta-2); }
-.pz-cargando .spinner { border-color: #c3cad6; border-top-color: #3b3fd8; }
+.pz-cargando .spinner { border-color: #c3cad6; border-top-color: #2563C9; }
 
 /* Cuadrícula tipo tablero: en celular una columna; el ancho de la pizarra decide el resto.
    --pz-tope es el alto máximo de cada mosaico. En celular y tablet: 24rem y scroll adentro. */
@@ -1344,7 +1299,7 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
   --pz-tono: #e8ebf2; --pz-tono-tinta: var(--pz-tinta);
   display: flex; flex-direction: column; gap: .4rem; min-width: 0; max-height: var(--pz-tope); padding: .55rem .65rem; border-radius: 14px;
   background: var(--pz-tono); color: var(--pz-tinta);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 2px rgba(30, 40, 80, .14);
+  
 }
 .pz-t-km  { --pz-tono: var(--pz-km);  --pz-tono-tinta: var(--pz-km-tinta);  grid-area: km; }
 .pz-t-adm { --pz-tono: var(--pz-adm); --pz-tono-tinta: var(--pz-adm-tinta); grid-area: adm; }
@@ -1352,11 +1307,11 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 .pz-t-cor { --pz-tono: var(--pz-cor); --pz-tono-tinta: var(--pz-cor-tinta); grid-area: cor; }
 .pz-t-com { --pz-tono: var(--pz-com); --pz-tono-tinta: var(--pz-com-tinta); grid-area: com; }
 .pz-mosaico-cab { flex-shrink: 0; display: flex; align-items: center; gap: .5rem; }
-.pz-icono { flex-shrink: 0; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .8); color: var(--pz-tono-tinta); box-shadow: 0 1px 2px rgba(30, 40, 80, .16); }
+.pz-icono { flex-shrink: 0; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: var(--pz-tono-tinta); }
 .pz-mosaico-titulo { flex: 1; min-width: 0; margin: 0; font-size: .9rem; font-weight: 700; color: var(--pz-tono-tinta); }
 .pz-contador { position: relative; flex-shrink: 0; min-width: 26px; padding: .05rem .5rem; text-align: center; font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; border-radius: 999px; }
 .pz-contador--alta  { background: var(--pz-rojo-solido); color: #fff; }
-.pz-contador--media { background: var(--pz-ambar-solido); color: #3d2800; }
+.pz-contador--media { background: var(--pz-ambar-solido); color: #fff; }
 .pz-contador--ok    { background: var(--pz-verde-solido); color: #fff; }
 
 /* Cuerpo con scroll: barra fina y discreta, y una sombra suave arriba o abajo cuando hay más para ver */
@@ -1375,7 +1330,7 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 .pz-cuerpo::-webkit-scrollbar { width: 6px; }
 .pz-cuerpo::-webkit-scrollbar-thumb { background: rgba(27, 35, 64, .3); border-radius: 3px; }
 .pz-cuerpo::-webkit-scrollbar-thumb:hover { background: rgba(27, 35, 64, .5); }
-.pz-cuerpo:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; border-radius: 8px; }
+.pz-cuerpo:focus-visible { outline: 3px solid #2563C9; outline-offset: 1px; border-radius: 8px; }
 
 .pz-sub { margin: .15rem 0 0; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pz-tono-tinta); }
 .pz-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
@@ -1383,7 +1338,7 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 /* Tarjetita interna: el color de urgencia es suave y siempre viene con una etiqueta de texto */
 .pz-item {
   display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .25rem .55rem; border-radius: 10px;
-  background: #fff; border: 1px solid transparent; box-shadow: 0 1px 2px rgba(20, 30, 70, .14);
+  background: #fff; border: 1px solid var(--border);
 }
 .pz-item--alta  { background: #fff7f6; border-color: var(--pz-rojo-borde); }
 .pz-item--media { background: #fffbf1; border-color: var(--pz-ambar-borde); }
@@ -1420,9 +1375,11 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 @media (max-width: 640px) {
   .pz-marco { padding: 8px; border-radius: 14px; }
   .pz-superficie { padding: .5rem .55rem .6rem; }
-  .pz-bandeja { width: 90%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pz-btn, .pz-check span { transition: none; }
   .pz-btn .spinner, .pz-cargando .spinner { animation-duration: 1.6s; }
 }
+
+/* Íconos Tabler en línea con el texto */
+.ico { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
