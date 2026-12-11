@@ -2,8 +2,8 @@
 import { use, useEffect, useState } from 'react';
 import PublicShell from '@/components/PublicShell';
 import {
-  IconClock, IconTruck, IconCircleCheck, IconCircleX, IconPackage, IconUser, IconBike,
-  IconMapPin, IconCalendar, IconListDetails, type Icon,
+  IconClock, IconTruck, IconCircleCheck, IconCircleX, IconPackage, IconUser, IconUserCheck,
+  IconMapPin, IconCalendar, IconListDetails, IconArrowBackUp, type Icon,
 } from '@tabler/icons-react';
 
 interface HistorialItem {
@@ -31,10 +31,19 @@ const COLOR_TONO: Record<Tono, string> = {
 };
 const ESTADOS: Record<string, { tono: Tono; Icon: Icon }> = {
   Pendiente:       { tono: 'amber', Icon: IconClock },
+  Asignado:        { tono: 'blue',  Icon: IconUserCheck },
+  Cargado:         { tono: 'blue',  Icon: IconPackage },
   'En camino':     { tono: 'blue',  Icon: IconTruck },
   Entregado:       { tono: 'green', Icon: IconCircleCheck },
-  'No entregado':  { tono: 'red',   Icon: IconCircleX },
+  Devuelto:        { tono: 'red',   Icon: IconArrowBackUp },
+  Cancelado:       { tono: 'gray',  Icon: IconCircleX },
 };
+
+// Respuesta de GET /api/paqueteria/seguimiento/:nro (solo estado, fechas, destino y chofer).
+interface RespuestaSeguimiento {
+  nroEnvio: string; estadoLabel: string; descripcion: string; direccionDestino: string; localidadDestino: string;
+  repartidorNombre: string; fechaEntrega: string; historial: { estadoLabel: string; fecha: string }[];
+}
 const ESTADO_DEFECTO: { tono: Tono; Icon: Icon } = { tono: 'gray', Icon: IconPackage };
 
 function formatFecha(f: string): string {
@@ -62,14 +71,19 @@ export default function SeguimientoPage({ params }: { params: Promise<{ nroEnvio
     if (!q) return;
     setLoading(true); setError(''); setEnvio(null);
     try {
-      const res = await fetch(`/api/seguimiento/${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/paqueteria/seguimiento/${encodeURIComponent(q)}`);
       if (!res.ok) {
         if (res.status === 404) { setError(`No se encontró el envío "${q}".`); }
         else { setError('Error al consultar el seguimiento. Intentá de nuevo.'); }
         return;
       }
-      const data = await res.json();
-      setEnvio(data);
+      const d = await res.json() as RespuestaSeguimiento;
+      setEnvio({
+        nroEnvio: d.nroEnvio, descripcion: d.descripcion || '', cliente: '', repartidor: d.repartidorNombre || '',
+        direccionEntrega: [d.direccionDestino, d.localidadDestino].filter(Boolean).join(', '),
+        estadoActual: d.estadoLabel || 'Pendiente', fecha: d.fechaEntrega || '',
+        historial: (d.historial || []).map(h => ({ estado: h.estadoLabel, fecha: h.fecha })),
+      });
     } catch {
       setError('Error de conexión. Verificá tu conexión a internet.');
     } finally {
@@ -90,7 +104,7 @@ export default function SeguimientoPage({ params }: { params: Promise<{ nroEnvio
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && buscar()}
-            placeholder="Número de seguimiento (ej: PKT-20250601-1234)"
+            placeholder="Número de seguimiento (ej: ENV-000123)"
             style={{ flex: 1 }}
           />
           <button type="button" className="btn btn-primary" onClick={() => buscar()} disabled={loading}>
@@ -121,10 +135,9 @@ export default function SeguimientoPage({ params }: { params: Promise<{ nroEnvio
             <div style={{ display: 'grid', gap: '.7rem' }}>
               {([
                 [IconPackage,  'Descripción', envio.descripcion],
-                [IconUser,     'Cliente',     envio.cliente],
-                [IconBike,     'Repartidor',  envio.repartidor],
+                [IconUser,     'Chofer',      envio.repartidor],
                 [IconMapPin,   'Destino',     envio.direccionEntrega],
-                [IconCalendar, 'Fecha',       envio.fecha ? formatFecha(envio.fecha) : ''],
+                [IconCalendar, 'Entregado',   envio.fecha ? formatFecha(envio.fecha) : ''],
               ] as [Icon, string, string][]).filter(([,,v]) => v).map(([Ico, label, val]) => (
                 <div key={label} style={{ display: 'flex', gap: '.75rem', alignItems: 'flex-start' }}>
                   <Ico size={18} stroke={1.7} aria-hidden style={{ flexShrink: 0, marginTop: '.1rem', color: 'var(--cobalto)' }} />
