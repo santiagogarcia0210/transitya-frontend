@@ -4,12 +4,15 @@ import { useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import SuperadminSidebar from '@/components/layout/SuperadminSidebar';
+import Topbar from '@/components/layout/Topbar';
+import { useMenuMovil } from '@/hooks/useMenuMovil';
 
 export const dynamic = 'force-dynamic';
 
 export default function SuperadminLayout({ children }: { children: React.ReactNode }) {
   const router  = useRouter();
   const [ready, setReady] = useState(false);
+  const menu = useMenuMovil();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
@@ -32,8 +35,9 @@ export default function SuperadminLayout({ children }: { children: React.ReactNo
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)' }}>
-      <SuperadminSidebar />
-      <main style={{ flex: 1, padding: '1.75rem 2rem', overflowY: 'auto', minWidth: 0 }}>
+      <Topbar href="/superadmin/dashboard" abierto={menu.abierto} onAlternar={menu.alternar} botonRef={menu.botonRef} />
+      <SuperadminSidebar abierto={menu.abierto} panelRef={menu.panelRef} onCerrar={menu.cerrar} />
+      <main className="superadmin-main">
         {children}
       </main>
     </div>

@@ -665,7 +665,7 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
    SIDEBAR — icon-only collapsible, expands on hover (desktop)
    ═══════════════════════════════════════════════════════════════════════ */
 
-/* Base: hidden on mobile (BottomNav takes over) */
+/* Base: en el celular es un panel deslizable (ver el bloque CELULAR más abajo) */
 .dashboard-sidebar {
   display: flex;
   flex-direction: column;
@@ -695,6 +695,17 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
   .dashboard-main { margin-left: 68px; padding: 1.75rem 2rem; }
 }
 
+/* Variante fija y abierta (superadmin): no se achica a íconos ni se expande al pasar el mouse */
+@media (min-width: 769px) {
+  .dashboard-sidebar--fija { position: sticky; top: 0; width: 232px; flex-shrink: 0; overflow-y: auto; overflow-x: hidden; }
+  .dashboard-sidebar--fija:hover { width: 232px; box-shadow: none; }
+  .dashboard-sidebar--fija .sidebar-nav-label, .dashboard-sidebar--fija .sidebar-logo-text,
+  .dashboard-sidebar--fija .sidebar-section-label, .dashboard-sidebar--fija .sidebar-tipo-badge { opacity: 1; pointer-events: auto; }
+  .dashboard-sidebar--fija .sidebar-nav-link { min-width: 0; }
+  .dashboard-sidebar--fija .sidebar-logo-area, .dashboard-sidebar--fija .sidebar-tipo-row { min-width: 0; }
+}
+.superadmin-main { flex: 1; min-width: 0; padding: 1.75rem 2rem; overflow-y: auto; }
+
 /* ── Logo area ────────────────────────────────────────────────────────── */
 .sidebar-logo-area {
   display: flex;
@@ -705,6 +716,11 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
   min-width: 240px;
   flex-shrink: 0;
 }
+.sidebar-logo-circle {
+  width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+  background: var(--nieve); display: inline-flex; align-items: center; justify-content: center;
+}
+.sidebar-logo-circle img { width: 44px; height: 44px; display: block; }   /* recorta el margen del ícono: queda el círculo Nieve con el logo */
 .sidebar-logo-text {
   font-family: var(--font-display);
   font-size: 16px; font-weight: 800; letter-spacing: -.02em;
@@ -843,129 +859,75 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   BOTTOM NAVIGATION — mobile carousel
+   CELULAR: topbar Cobalto + menú lateral deslizable (reemplaza a la barra inferior)
+   La barra lateral es la misma del escritorio: en el celular se desliza desde la izquierda.
    ═══════════════════════════════════════════════════════════════════════ */
-
-/* Hidden on desktop — sidebar handles navigation */
-.bnav { display: none; }
+:root { --topbar-h: 52px; }
+.topbar { display: none; }
+.menu-overlay { display: none; }
 
 @media (max-width: 768px) {
-  /* Hide sidebar on mobile */
-  .dashboard-sidebar { display: none !important; }
-
-  /* Reemplaza todo el padding en mobile: top normal, lados reducidos, bottom con espacio para la barra */
-  .dashboard-main { padding: 1.75rem 1rem 140px !important; }
-
-  /* Cards con scroll interno (maxHeight + overflowY): el bnav fijo (~104px desde el fondo)
-     tapaba el botón Guardar. padding-bottom funciona en block containers (no flex-column). */
-  .dashboard-main .card[style*="overflow-y"] { padding-bottom: 140px !important; }
-
-  /* Show bottom nav — z-index 40 keeps it above page content
-     but below modals (z-index:50) — dashboard-main has no z-index so fixed
-     children (modals) participate in root context and win at z-index:50 */
-  .bnav {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 28px);
-    max-width: 420px;
-    background: var(--bg2);
-    border: 1px solid var(--border2);
-    border-radius: var(--radius-xl);
-    padding: 10px 0 8px;
-    z-index: 40;
-    box-shadow: 0 8px 28px rgba(13, 27, 51, .18);
-    backdrop-filter: blur(12px);
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h); z-index: 40;
+    padding: 0 .6rem 0 .9rem;
+    background: var(--cobalto); color: var(--nieve);
+    box-shadow: 0 1px 0 rgba(13, 27, 51, .25);
   }
-}
+  .topbar-brand { display: inline-flex; align-items: center; gap: .55rem; color: var(--nieve); text-decoration: none; border-radius: 10px; }
+  .topbar-logo { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: var(--nieve); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .topbar-logo img { width: 42px; height: 42px; display: block; }
+  .topbar-name { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em; }
+  .topbar-name span { color: var(--hielo); }
+  .topbar-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 12px; cursor: pointer;
+    background: rgba(13, 27, 51, .28); border: 2px solid rgba(247, 250, 253, .6);
+    transition: background-color var(--transition);
+  }
+  .topbar-toggle:hover { background: var(--medianoche); }
+  .topbar-bars { position: relative; width: 20px; height: 14px; }
+  .topbar-bars span { position: absolute; left: 0; width: 100%; height: 2px; background: var(--nieve); border-radius: 2px; transition: transform .22s ease, opacity .18s ease, top .22s ease; }
+  .topbar-bars span:nth-child(1) { top: 0; }
+  .topbar-bars span:nth-child(2) { top: 6px; }
+  .topbar-bars span:nth-child(3) { top: 12px; }
+  .topbar-toggle[aria-expanded="true"] .topbar-bars span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+  .topbar-toggle[aria-expanded="true"] .topbar-bars span:nth-child(2) { opacity: 0; }
+  .topbar-toggle[aria-expanded="true"] .topbar-bars span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+  .topbar :focus-visible { outline-color: var(--nieve); box-shadow: 0 0 0 5px rgba(247, 250, 253, .35); }
 
-/* ── Scrollable track ─────────────────────────────────────────────── */
-.bnav-track {
-  display: flex;
-  overflow-x: scroll;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.bnav-track::-webkit-scrollbar { display: none; }
+  /* El panel: fijo, debajo de la topbar, fuera de pantalla hasta que se abre (y sin foco mientras está cerrado) */
+  .dashboard-sidebar {
+    position: fixed; top: var(--topbar-h); left: 0; bottom: 0;
+    width: min(86vw, 300px); height: auto; min-height: 0; z-index: 46;
+    overflow-y: auto;
+    transform: translateX(-104%); visibility: hidden;
+    transition: transform .24s ease, visibility 0s linear .24s;
+    box-shadow: none;
+  }
+  .dashboard-sidebar.is-open {
+    transform: none; visibility: visible;
+    transition: transform .24s ease, visibility 0s;
+    box-shadow: 8px 0 32px rgba(13, 27, 51, .35);
+  }
+  .menu-overlay { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 45; background: rgba(13, 27, 51, .5); }
 
-/* ── Each slide (3 buttons) ───────────────────────────────────────── */
-.bnav-slide {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  min-width: 100%;
-  flex-shrink: 0;
-  scroll-snap-align: start;
-  padding: 0 10px;
-  gap: 4px;
-}
+  /* En el panel abierto todo se ve con su nombre (no hay modo "solo íconos") */
+  .sidebar-nav-label, .sidebar-logo-text, .sidebar-section-label, .sidebar-tipo-badge { opacity: 1; pointer-events: auto; }
+  .sidebar-nav-link { min-width: 0; padding: 12px 18px; }
+  .sidebar-section-label, .sidebar-tipo-row { min-width: 0; }
+  .sidebar-logo-area { display: none; }   /* el logo ya está en la topbar */
 
-/* ── Individual button ────────────────────────────────────────────── */
-.bnav-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 9px 6px 7px;
-  border-radius: var(--radius);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text3);
-  font-family: var(--font);
-  transition: color 150ms ease, background 150ms ease;
+  /* El contenido deja lugar a la topbar */
+  .dashboard-main { padding: calc(var(--topbar-h) + 1.25rem) 1rem 1.5rem !important; }
+  .superadmin-main { padding: calc(var(--topbar-h) + 1.25rem) 1rem 1.5rem !important; }
 }
-.bnav-btn:active { transform: scale(0.95); transition: transform 150ms ease; }
-.bnav-active {
-  color: var(--purple);
-  background: var(--purple-dim);
-}
-.bnav-btn:hover:not(.bnav-active) {
-  color: var(--text2);
-  background: rgba(37,99,201,.08);
-}
-
-.bnav-label {
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: center;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 76px;
-}
-
-/* ── Dot indicators ───────────────────────────────────────────────── */
-.bnav-dots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 0 2px;
-}
-.bnav-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--border2);
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: background 250ms ease, width 250ms ease;
-}
-.bnav-dot-active {
-  background: var(--purple);
-  width: 20px;
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-sidebar, .dashboard-sidebar.is-open { transition: none; }
 }
 
 @media print {
+  .menu-overlay, .topbar { display: none !important; }
   /* ── Ocultar toda la UI ─────────────────────────────────────────── */
   aside,
   nav,
@@ -1087,61 +1049,50 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
   .pattern-text::after { animation: none; }
 }
 
-/* ── Login logo circular ──────────────────────────────────────────────────── */
-@keyframes heroLogoEntry {
-  from { opacity: 0; transform: scale(.6); }
-  to   { opacity: 1; transform: scale(1); }
+/* ═══════════════════════════════════════════════════════════════════════
+   BANDA DE BIENVENIDA (login, registro y seguimiento público)
+   Cobalto arriba, con el texto en Nieve/Hielo; el degradé hacia Nieve ocupa solo los últimos
+   96px de la banda (una franja sin texto), así el texto siempre queda sobre Cobalto pleno.
+   El contenido (tarjeta) sube sobre esa franja con .band-pull.
+   ═══════════════════════════════════════════════════════════════════════ */
+.band-hero {
+  position: relative; text-align: center; color: var(--nieve);
+  padding: clamp(1.75rem, 6vh, 3rem) 1rem calc(96px + .5rem);
+  background: linear-gradient(180deg, var(--cobalto) 0, var(--cobalto) calc(100% - 96px), var(--nieve) 100%);
 }
-@keyframes heroLogoOrbit {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+.band-hero-sub {
+  margin-top: .45rem; font-size: .78rem; font-weight: 500; color: var(--hielo);
+  letter-spacing: .08em; text-transform: uppercase;
 }
-@keyframes heroLogoBreathe {
-  from { filter: drop-shadow(0 0 8px rgba(37,99,201,.35)); }
-  to   { filter: drop-shadow(0 0 22px rgba(37,99,201,.7)); }
+.band-pull { position: relative; margin-top: -88px; padding: 0 1rem 2rem; display: flex; flex-direction: column; align-items: center; }
+.band-logo { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin-bottom: .6rem; border-radius: 50%; overflow: hidden; background: var(--nieve); }
+.band-logo img { width: 64px; height: 64px; display: block; }
+
+/* Wordmark animado sobre Cobalto: letras Nieve con la trama en Cielo */
+.pattern-text--claro { color: var(--nieve); }
+.pattern-text--claro::after {
+  background-image: repeating-linear-gradient(-45deg, var(--cielo) 0px, var(--cielo) 1px, transparent 1px, transparent 9px);
 }
-.login-logo-wrap {
-  position: relative;
-  width: 96px; height: 96px;
-  margin: 0 auto;
-  animation: heroLogoEntry 700ms cubic-bezier(.34,1.56,.64,1) 200ms both;
-}
-.login-logo-ring {
-  position: absolute;
-  inset: -10px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: rgba(37,99,201,.82);
-  border-right-color: rgba(37,99,201,.18);
-  animation: heroLogoOrbit 20s linear infinite;
-  pointer-events: none;
-}
-.login-logo-img {
-  width: 100%; height: 100%;
-  border-radius: 50%;
-  object-fit: contain;
-  display: block;
-  animation: heroLogoBreathe 4s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .login-logo-ring { animation: none; }
-  .login-logo-img  { animation: none; filter: drop-shadow(0 0 10px rgba(37,99,201,.4)); }
-  .login-logo-wrap { animation: none; opacity: 1; }
-}
+
+/* Logo de la tarjeta de acceso (fijo, sin anillos ni brillo) */
+.login-logo { display: block; width: 84px; height: 84px; margin: 0 auto; }
+
+/* Etiquetas de estado con ícono propio (Tabler en el JSX): se apaga el ícono automático */
+.badge.badge--ico::before { display: none; }
 
 /* ═══════════════════════════════════════════════════════════════════════
    MAPAS (Leaflet)
    ═══════════════════════════════════════════════════════════════════════ */
 /* Leaflet usa z-index de 200 a 1000 en sus paneles y controles. Si el contenedor del mapa no
    crea su propio contexto de apilamiento, esos valores compiten con los del resto de la app y el
-   mapa pasa por ENCIMA de la barra inferior (z-index 40), del menú lateral (50) y de los modales
+   mapa pasa por ENCIMA de la topbar (z-index 40), del menú lateral (46/50) y de los modales
    (50/60). isolation:isolate deja todo ese z-index adentro del mapa; hacia afuera el mapa queda en
    el nivel base, por debajo de la barra, el menú y los modales. Es una sola regla para todos los
    mapas de la app (Inicio, Choferes en mapa, Mi ruta, recorrido y seguimiento público). */
 .leaflet-container { position: relative; isolation: isolate; }
 
-/* Mapa del Inicio. "Ampliar" alarga la altura. En celular se descuenta el alto de la barra
-   inferior (~104px desde el borde de abajo) y el encabezado, para que el mapa ampliado entre
+/* Mapa del Inicio. "Ampliar" alarga la altura. En celular se descuenta el alto de la topbar
+   y el encabezado, para que el mapa ampliado entre
    entero por encima de la barra. dvh sigue a la barra de direcciones del navegador móvil. */
 .mapa-inicio {
   width: 100%; height: 280px; overflow: hidden;
@@ -1150,8 +1101,8 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 .mapa-inicio--ampliado { height: 70vh; height: 70dvh; }
 @media (max-width: 768px) {
   .mapa-inicio--ampliado {
-    height: calc(100vh - 108px - 6rem);
-    height: calc(100dvh - 108px - 6rem);
+    height: calc(100vh - var(--topbar-h) - 6rem);
+    height: calc(100dvh - var(--topbar-h) - 6rem);
     min-height: 260px;
   }
 }

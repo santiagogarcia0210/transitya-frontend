@@ -1,5 +1,10 @@
 'use client';
 import { use, useEffect, useState } from 'react';
+import PublicShell from '@/components/PublicShell';
+import {
+  IconClock, IconTruck, IconCircleCheck, IconCircleX, IconPackage, IconUser, IconBike,
+  IconMapPin, IconCalendar, IconListDetails, type Icon,
+} from '@tabler/icons-react';
 
 interface HistorialItem {
   estado: string;
@@ -19,12 +24,18 @@ interface EnvioData {
   historial: HistorialItem[];
 }
 
-const ESTADOS_COLOR: Record<string, { color: string; icon: string }> = {
-  Pendiente:     { color: '#f59e0b', icon: '🕐' },
-  'En camino':   { color: '#3b82f6', icon: '🚚' },
-  Entregado:     { color: '#10b981', icon: '✅' },
-  'No entregado':{ color: '#ef4444', icon: '❌' },
+// Cada estado se reconoce por su ícono y su nombre, además del color (que ya no es el único indicador).
+type Tono = 'amber' | 'blue' | 'green' | 'red' | 'gray';
+const COLOR_TONO: Record<Tono, string> = {
+  amber: 'var(--amber)', blue: 'var(--cobalto)', green: 'var(--green)', red: 'var(--red)', gray: 'var(--text2)',
 };
+const ESTADOS: Record<string, { tono: Tono; Icon: Icon }> = {
+  Pendiente:       { tono: 'amber', Icon: IconClock },
+  'En camino':     { tono: 'blue',  Icon: IconTruck },
+  Entregado:       { tono: 'green', Icon: IconCircleCheck },
+  'No entregado':  { tono: 'red',   Icon: IconCircleX },
+};
+const ESTADO_DEFECTO: { tono: Tono; Icon: Icon } = { tono: 'gray', Icon: IconPackage };
 
 function formatFecha(f: string): string {
   if (!f) return '';
@@ -66,92 +77,60 @@ export default function SeguimientoPage({ params }: { params: Promise<{ nroEnvio
     }
   };
 
-  const estadoInfo = envio ? (ESTADOS_COLOR[envio.estadoActual] ?? { color:'#6b7280', icon:'📦' }) : null;
+  const estadoInfo = envio ? (ESTADOS[envio.estadoActual] ?? ESTADO_DEFECTO) : null;
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-      display: 'flex', flexDirection: 'column', alignItems: 'center',
-      padding: '2rem 1rem',
-      fontFamily: 'system-ui, -apple-system, sans-serif',
-    }}>
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <div style={{ fontSize: '2.5rem', marginBottom: '.5rem' }}>🚌</div>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#f1f5f9', margin: 0 }}>Transit·Ya</h1>
-        <p style={{ color: '#94a3b8', fontSize: '.9rem', margin: '.25rem 0 0' }}>Seguimiento de envíos</p>
-      </div>
-
+    <PublicShell subtitulo="Seguimiento de envíos" pie="Transit·Ya · Seguimiento de envíos">
       {/* Buscador */}
-      <div style={{ width: '100%', maxWidth: 520, marginBottom: '2rem' }}>
+      <div className="card" style={{ padding: '1rem' }}>
         <div style={{ display: 'flex', gap: '.5rem' }}>
           <input
+            className="input"
+            aria-label="Número de seguimiento"
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && buscar()}
-            placeholder="Ingresá el número de seguimiento (ej: PKT-20250601-1234)"
-            style={{
-              flex: 1, padding: '.75rem 1rem', borderRadius: '8px', fontSize: '.9rem',
-              background: '#1e293b', border: '2px solid #334155', color: '#f1f5f9',
-              outline: 'none',
-            }}
+            placeholder="Número de seguimiento (ej: PKT-20250601-1234)"
+            style={{ flex: 1 }}
           />
-          <button
-            onClick={() => buscar()}
-            disabled={loading}
-            style={{
-              padding: '.75rem 1.25rem', borderRadius: '8px', border: 'none', cursor: 'pointer',
-              background: loading ? '#334155' : '#3b82f6', color: '#fff', fontWeight: 600, fontSize: '.9rem',
-              whiteSpace: 'nowrap',
-            }}>
+          <button type="button" className="btn btn-primary" onClick={() => buscar()} disabled={loading}>
             {loading ? '…' : 'Buscar'}
           </button>
         </div>
       </div>
 
       {/* Error */}
-      {error && (
-        <div style={{ width:'100%', maxWidth:520, background:'rgba(239,68,68,.15)', border:'1px solid rgba(239,68,68,.4)',
-          borderRadius:10, padding:'1rem 1.25rem', color:'#fca5a5', fontSize:'.88rem', marginBottom:'1rem', textAlign:'center' }}>
-          ⚠️ {error}
-        </div>
-      )}
+      {error && <div className="alert alert-error" role="alert">{error}</div>}
 
       {/* Resultado */}
-      {envio && (
-        <div style={{ width: '100%', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      {envio && estadoInfo && (
+        <>
           {/* Card estado actual */}
-          <div style={{ background: '#1e293b', borderRadius: 12, padding: '1.5rem',
-            border: `2px solid ${estadoInfo?.color}40` }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+          <div className="card" style={{ borderColor: COLOR_TONO[estadoInfo.tono], borderWidth: 2 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '.75rem', marginBottom: '1rem' }}>
               <div>
-                <p style={{ color: '#94a3b8', fontSize: '.78rem', marginBottom: '.2rem' }}>N° de seguimiento</p>
-                <p style={{ color: '#f1f5f9', fontFamily: 'monospace', fontSize: '1rem', fontWeight: 700 }}>{envio.nroEnvio}</p>
+                <p style={{ color: 'var(--text2)', fontSize: '.78rem', marginBottom: '.2rem' }}>N° de seguimiento</p>
+                <p style={{ color: 'var(--text)', fontFamily: 'var(--font-display)', fontVariantNumeric: 'tabular-nums', fontSize: '1.05rem', fontWeight: 800 }}>{envio.nroEnvio}</p>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem',
-                  background: `${estadoInfo?.color}20`, color: estadoInfo?.color,
-                  padding: '.35rem .75rem', borderRadius: 20, fontSize: '.82rem', fontWeight: 700, border:`1px solid ${estadoInfo?.color}40` }}>
-                  {estadoInfo?.icon} {envio.estadoActual}
-                </span>
-              </div>
+              <span className={`badge badge-${estadoInfo.tono} badge--ico`} style={{ fontSize: '.82rem' }}>
+                <estadoInfo.Icon size={15} stroke={2} aria-hidden /> {envio.estadoActual}
+              </span>
             </div>
 
             {/* Info del envío */}
-            <div style={{ display: 'grid', gap: '.6rem' }}>
-              {[
-                ['📦', 'Descripción', envio.descripcion],
-                ['👤', 'Cliente',     envio.cliente],
-                ['🚴', 'Repartidor',  envio.repartidor],
-                ['📍', 'Destino',     envio.direccionEntrega],
-                ['📅', 'Fecha',       envio.fecha ? formatFecha(envio.fecha) : ''],
-              ].filter(([,,v]) => v).map(([icon, label, val]) => (
-                <div key={String(label)} style={{ display: 'flex', gap: '.75rem', alignItems: 'flex-start' }}>
-                  <span style={{ fontSize: '1rem', flexShrink: 0, marginTop: '.1rem' }}>{icon}</span>
+            <div style={{ display: 'grid', gap: '.7rem' }}>
+              {([
+                [IconPackage,  'Descripción', envio.descripcion],
+                [IconUser,     'Cliente',     envio.cliente],
+                [IconBike,     'Repartidor',  envio.repartidor],
+                [IconMapPin,   'Destino',     envio.direccionEntrega],
+                [IconCalendar, 'Fecha',       envio.fecha ? formatFecha(envio.fecha) : ''],
+              ] as [Icon, string, string][]).filter(([,,v]) => v).map(([Ico, label, val]) => (
+                <div key={label} style={{ display: 'flex', gap: '.75rem', alignItems: 'flex-start' }}>
+                  <Ico size={18} stroke={1.7} aria-hidden style={{ flexShrink: 0, marginTop: '.1rem', color: 'var(--cobalto)' }} />
                   <div>
-                    <p style={{ color: '#64748b', fontSize: '.72rem', marginBottom: '.1rem' }}>{label}</p>
-                    <p style={{ color: '#e2e8f0', fontSize: '.88rem' }}>{String(val)}</p>
+                    <p style={{ color: 'var(--text2)', fontSize: '.74rem', marginBottom: '.1rem' }}>{label}</p>
+                    <p style={{ color: 'var(--text)', fontSize: '.9rem' }}>{String(val)}</p>
                   </div>
                 </div>
               ))}
@@ -160,42 +139,40 @@ export default function SeguimientoPage({ params }: { params: Promise<{ nroEnvio
 
           {/* Timeline historial */}
           {envio.historial && envio.historial.length > 0 && (
-            <div style={{ background: '#1e293b', borderRadius: 12, padding: '1.5rem', border: '1px solid #334155' }}>
-              <p style={{ color: '#f1f5f9', fontWeight: 700, fontSize: '.9rem', marginBottom: '1.25rem' }}>
-                📋 Historial del envío
+            <div className="card">
+              <p style={{ color: 'var(--text)', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '.95rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '.5rem' }}>
+                <IconListDetails size={18} stroke={1.8} aria-hidden style={{ color: 'var(--cobalto)' }} /> Historial del envío
               </p>
               <div style={{ position: 'relative' }}>
                 {/* Línea vertical */}
-                <div style={{ position: 'absolute', left: 11, top: 12, bottom: 12, width: 2, background: '#334155' }} />
+                <div style={{ position: 'absolute', left: 11, top: 12, bottom: 12, width: 2, background: 'var(--cielo)' }} />
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   {[...envio.historial].reverse().map((h, i) => {
-                    const info = ESTADOS_COLOR[h.estado] ?? { color: '#6b7280', icon: '📦' };
+                    const info = ESTADOS[h.estado] ?? ESTADO_DEFECTO;
+                    const color = COLOR_TONO[info.tono];
                     const isLast = i === 0;
                     return (
                       <div key={i} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
-                        {/* Dot */}
+                        {/* Punto */}
                         <div style={{
                           width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
-                          background: isLast ? info.color : '#334155',
-                          border: `2px solid ${isLast ? info.color : '#475569'}`,
+                          background: isLast ? color : 'var(--hielo)',
+                          border: `2px solid ${isLast ? color : 'var(--cielo)'}`,
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '.65rem',
                         }}>
-                          {isLast && <span style={{ filter: 'brightness(0) invert(1)', fontSize: '.7rem' }}>●</span>}
+                          {isLast && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--nieve)' }} />}
                         </div>
                         <div style={{ flex: 1, paddingTop: '.15rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexWrap: 'wrap' }}>
-                            <span style={{ color: isLast ? info.color : '#cbd5e1', fontWeight: 600, fontSize: '.85rem' }}>
-                              {info.icon} {h.estado}
-                            </span>
-                          </div>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem', color: isLast ? color : 'var(--text)', fontWeight: 600, fontSize: '.88rem' }}>
+                            <info.Icon size={16} stroke={1.9} aria-hidden /> {h.estado}
+                          </span>
                           {(h.fecha || h.hora) && (
-                            <p style={{ color: '#64748b', fontSize: '.75rem', marginTop: '.15rem' }}>
+                            <p style={{ color: 'var(--text2)', fontSize: '.76rem', marginTop: '.15rem' }}>
                               {formatFecha(h.fecha || '')}{h.hora && ` · ${h.hora}`}
                             </p>
                           )}
-                          {h.nota && <p style={{ color: '#94a3b8', fontSize: '.82rem', marginTop: '.2rem' }}>{h.nota}</p>}
+                          {h.nota && <p style={{ color: 'var(--text2)', fontSize: '.84rem', marginTop: '.2rem' }}>{h.nota}</p>}
                         </div>
                       </div>
                     );
@@ -204,13 +181,8 @@ export default function SeguimientoPage({ params }: { params: Promise<{ nroEnvio
               </div>
             </div>
           )}
-        </div>
+        </>
       )}
-
-      {/* Footer */}
-      <p style={{ color: '#475569', fontSize: '.78rem', marginTop: 'auto', paddingTop: '2rem', textAlign: 'center' }}>
-        Transit·Ya · Seguimiento de envíos
-      </p>
-    </div>
+    </PublicShell>
   );
 }

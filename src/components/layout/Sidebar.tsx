@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type RefObject } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import { useUserRol } from '@/hooks/useUserRol';
 import { CHOFER_HREFS } from '@/lib/navAccess';
+import { armarGrupos, PRINCIPALES_ADMIN, PRINCIPALES_CHOFER, TIPOS_CON_BENEFICIARIOS, TITULO_GESTION, type Grupo } from '@/lib/navGrupos';
 import MiEmpresaModal from '@/components/MiEmpresaModal';
 import {
   IconHome, IconUsers, IconUser, IconClipboardList, IconClipboardCheck,
@@ -16,7 +17,7 @@ import {
   IconCalendarStats, IconSettings, IconFileDescription,
   IconArrowsTransferUp, IconFolderOpen, IconCreditCard,
   IconPackage, IconBike, IconMap, IconSearch, IconCar,
-  IconMapPin, IconBuilding, IconLogout, IconChecklist, IconFolders, IconFileInvoice, IconListDetails, IconMail,
+  IconMapPin, IconBuilding, IconLogout, IconChecklist, IconFolders, IconFileInvoice, IconListDetails, IconMail, IconUsersGroup,
   type Icon,
 } from '@tabler/icons-react';
 
@@ -45,7 +46,7 @@ const ESCOLAR_EXTRAS: LinkItem[] = [
   { href: '/dashboard/requisitos-os',      label: 'Requisitos OS',      icon: IconListDetails },
   { href: '/dashboard/presupuestos',       label: 'Presupuestos',       icon: IconFileInvoice },
   { href: '/dashboard/planilla-incluir',   label: 'Planilla Incluir',   icon: IconClipboardCheck },
-  { href: '/dashboard/dj-esc107',          label: 'DJ — ESC 107',       icon: IconFileDescription },
+  { href: '/dashboard/dj-esc107',          label: 'DJ ESC 107',       icon: IconFileDescription },
   { href: '/dashboard/cambio-transporte',  label: 'Cambio Transporte',  icon: IconArrowsTransferUp },
   { href: '/dashboard/presentacion-docs',  label: 'Presentación Docs',  icon: IconFolderOpen },
   { href: '/dashboard/facturacion',        label: 'Facturación',        icon: IconCreditCard },
@@ -79,9 +80,16 @@ const TYPE_EXTRAS: Record<string, LinkItem[]> = {
   ],
 };
 
+/* ── Agrupación: lo más usado va arriba (la lógica está en lib/navGrupos.ts) ── */
+const BENEFICIARIOS: LinkItem = { href: '/dashboard/beneficiarios', label: 'Beneficiarios', icon: IconUsersGroup };
+
 /* ── Componente ─────────────────────────────────────────────────────── */
 
-export default function Sidebar() {
+export default function Sidebar({ abierto = false, panelRef, onCerrar }: {
+  abierto?: boolean;                                   // menú del celular abierto
+  panelRef?: RefObject<HTMLElement | null>;
+  onCerrar?: (devolverFoco?: boolean) => void;
+}) {
   const pathname = usePathname();
   const router   = useRouter();
   const { tipo, loading: tipoLoading } = useEmpresaTipo();
@@ -90,10 +98,15 @@ export default function Sidebar() {
 
   const esChofer = rol === 'chofer';
 
-  const links = useMemo<LinkItem[]>(() => {
-    if (esChofer) return ALL_SIDEBAR_ITEMS.filter(l => CHOFER_HREFS.has(l.href));
+  const grupos = useMemo<Grupo<LinkItem>[]>(() => {
+    if (esChofer) {
+      const pool = ALL_SIDEBAR_ITEMS.filter(l => CHOFER_HREFS.has(l.href));
+      return armarGrupos(pool, PRINCIPALES_CHOFER, [], 'General');
+    }
     const extras: LinkItem[] = (tipo ? TYPE_EXTRAS[tipo] : undefined) ?? [];
-    return [UNIVERSAL[0], ...extras, ...UNIVERSAL.slice(1)];
+    const conBenef = tipo && TIPOS_CON_BENEFICIARIOS.has(tipo) ? [BENEFICIARIOS] : [];
+    const pool = [...UNIVERSAL, ...conBenef, ...extras];
+    return armarGrupos(pool, PRINCIPALES_ADMIN, extras, TITULO_GESTION[tipo || ''] ?? 'Gestión');
   }, [tipo, esChofer]);
 
   const handleLogout = async () => {
@@ -101,22 +114,31 @@ export default function Sidebar() {
     router.push('/login');
   };
 
+  // En el celular, tocar un link cierra el menú; tocar un botón (Mi empresa, Cerrar sesión) también,
+  // pero sin devolver el foco al botón de la topbar (el modal toma el foco).
+  const alTocar = (e: React.MouseEvent<HTMLElement>) => {
+    if (!onCerrar) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('a')) onCerrar(true);
+    else if (t.closest('button')) onCerrar(false);
+  };
+
   return (
     <>
-      <aside className="dashboard-sidebar">
+      {abierto && onCerrar && <div className="menu-overlay" onClick={() => onCerrar(true)} aria-hidden="true" />}
+      <aside
+        id="menu-lateral"
+        ref={panelRef}
+        className={`dashboard-sidebar${abierto ? ' is-open' : ''}`}
+        aria-label="Menú principal"
+        onClick={alTocar}
+      >
 
-        {/* Logo */}
+        {/* Logo sobre círculo Nieve */}
         <div className="sidebar-logo-area">
-          <div className="logo-beam" style={{ borderRadius: 8, flexShrink: 0 }}>
-            <Image
-              src="/icon-192.png"
-              alt="Transit·Ya"
-              width={32}
-              height={32}
-              style={{ objectFit: 'contain', display: 'block' }}
-              priority
-            />
-          </div>
+          <span className="sidebar-logo-circle">
+            <Image src="/icon-192.png" alt="Transit·Ya" width={44} height={44} priority />
+          </span>
           <span className="sidebar-logo-text">
             Transit<span style={{ color: 'var(--cyan)' }}>·Ya</span>
           </span>
@@ -132,39 +154,34 @@ export default function Sidebar() {
         )}
 
         {/* Nav */}
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Secciones">
           {tipoLoading ? (
             Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="sidebar-skeleton" style={{ opacity: Math.max(0.08, 1 - i * 0.12) }} />
             ))
           ) : (
-            links.map((link, idx) => {
-              const active = pathname === link.href;
-              const Icon   = link.icon;
-
-              const prevIsExtra    = idx > 0 && TYPE_EXTRAS[tipo || '']?.some(e => e.href === links[idx - 1].href);
-              const thisIsUniversal = UNIVERSAL.some(u => u.href === link.href);
-              const showSep        = prevIsExtra && thisIsUniversal && (TYPE_EXTRAS[tipo || '']?.length ?? 0) > 0;
-
-              return (
-                <div key={link.href}>
-                  {showSep && (
-                    <>
-                      <div className="sidebar-divider" />
-                      <span className="sidebar-section-label">General</span>
-                    </>
-                  )}
-                  <Link
-                    href={link.href}
-                    title={link.label}
-                    className={`sidebar-nav-link${active ? ' sidebar-nav-active' : ''}`}
-                  >
-                    <Icon size={22} stroke={1.5} className="sidebar-nav-icon" aria-hidden />
-                    <span className="sidebar-nav-label">{link.label}</span>
-                  </Link>
-                </div>
-              );
-            })
+            grupos.map((g, gi) => (
+              <div key={g.titulo} role="group" aria-label={g.titulo}>
+                {gi > 0 && <div className="sidebar-divider" />}
+                <span className="sidebar-section-label">{g.titulo}</span>
+                {g.links.map(link => {
+                  const active = pathname === link.href;
+                  const Icon   = link.icon;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      title={link.label}
+                      aria-current={active ? 'page' : undefined}
+                      className={`sidebar-nav-link${active ? ' sidebar-nav-active' : ''}`}
+                    >
+                      <Icon size={22} stroke={1.5} className="sidebar-nav-icon" aria-hidden />
+                      <span className="sidebar-nav-label">{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))
           )}
         </nav>
 
@@ -172,6 +189,7 @@ export default function Sidebar() {
         <div className="sidebar-footer">
           {!esChofer && (
             <button
+              type="button"
               title="Mi empresa"
               className="sidebar-nav-link sidebar-nav-btn"
               onClick={() => setShowEmpresa(true)}
@@ -181,6 +199,7 @@ export default function Sidebar() {
             </button>
           )}
           <button
+            type="button"
             title="Cerrar sesión"
             className="sidebar-nav-link sidebar-nav-btn sidebar-logout"
             onClick={handleLogout}
