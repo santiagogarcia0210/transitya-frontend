@@ -3,18 +3,16 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore } from '@/lib/utils';
-import { API_PAQ, lista as listaDe, mensajeError } from '@/lib/envios';
+import { API_PAQ, lista as listaDe, mensajeError, CONDICIONES_IVA } from '@/lib/envios';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import { IconUser, IconTrash, IconPencil } from '@tabler/icons-react';
 
 interface Cliente {
   id: string; nombre: string; telefono: string; email: string;
   direccion: string; localidad: string; observaciones: string; activo: boolean;
+  cuit: string; condicionIVA: string;
 }
-interface FormState {
-  id: string; nombre: string; telefono: string; email: string;
-  direccion: string; localidad: string; observaciones: string; activo: boolean;
-}
+type FormState = Cliente;
 function norm(c: Record<string, unknown>): Cliente {
   return {
     id:           String(c.id           || ''),
@@ -25,10 +23,12 @@ function norm(c: Record<string, unknown>): Cliente {
     localidad:    String(c.localidad    || c.LOCALIDAD    || ''),
     observaciones:String(c.notas || c.observaciones|| c.OBSERVACIONES|| ''),
     activo:       c.activo !== false,
+    cuit:         String(c.cuit         || ''),
+    condicionIVA: String(c.condicionIVA || ''),
   };
 }
 const L: React.CSSProperties = { display:'block', fontSize:'.78rem', color:'var(--text3)', marginBottom:'.3rem', fontWeight:500 };
-const EMPTY: FormState = { id:'', nombre:'', telefono:'', email:'', direccion:'', localidad:'', observaciones:'', activo:true };
+const EMPTY: FormState = { id:'', nombre:'', telefono:'', email:'', direccion:'', localidad:'', observaciones:'', activo:true, cuit:'', condicionIVA:'' };
 
 export default function ClientesPage() {
   const router = useRouter();
@@ -62,12 +62,11 @@ export default function ClientesPage() {
   });
 
   const sf = (k: keyof FormState) =>
-    (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setForm(f => ({ ...f, [k]: ev.target.value }));
 
   const abrir = (c?: Cliente) => {
-    setForm(c ? { id:c.id, nombre:c.nombre, telefono:c.telefono, email:c.email,
-      direccion:c.direccion, localidad:c.localidad, observaciones:c.observaciones, activo:c.activo } : EMPTY);
+    setForm(c ? { ...c } : EMPTY);
     setMsg(null); setModal(true);
   };
   const cerrar = () => { setModal(false); setMsg(null); };
@@ -125,11 +124,10 @@ export default function ClientesPage() {
                 <div style={{display:'flex',alignItems:'center',gap:'.5rem',flexWrap:'wrap'}}>
                   <span style={{fontSize:'.88rem',fontWeight:600,color:'var(--text)'}}>{c.nombre}</span>
                   {!c.activo && <span className="badge badge-gray">Inactivo</span>}
+                  {c.cuit ? <span className="badge badge-gray" style={{fontVariantNumeric:'tabular-nums'}}>CUIT {c.cuit}</span> : <span className="badge badge-amber">Sin CUIT</span>}
                 </div>
                 <p style={{fontSize:'.78rem',color:'var(--text3)',marginTop:'.15rem'}}>
-                  {c.telefono && c.telefono}
-                  {c.localidad && ` · ${c.localidad}`}
-                  {c.email && ` · ${c.email}`}
+                  {[c.condicionIVA, c.telefono, c.localidad, c.email].filter(Boolean).join(' · ')}
                 </p>
               </div>
               {delId === c.id ? (
@@ -154,7 +152,17 @@ export default function ClientesPage() {
               {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar cliente"}</>:'+ Nuevo cliente'}
             </h3>
             <div className="form-grid">
-              <div><label style={L}>Nombre *</label><input className="input" value={form.nombre} onChange={sf('nombre')}/></div>
+              <div><label style={L} htmlFor="cli-nombre">Nombre o razón social *</label><input id="cli-nombre" className="input" value={form.nombre} onChange={sf('nombre')}/></div>
+              <div className="form-grid form-grid-2">
+                <div><label style={L} htmlFor="cli-cuit">CUIT</label><input id="cli-cuit" className="input" inputMode="numeric" placeholder="30-12345678-9" value={form.cuit} onChange={sf('cuit')}/></div>
+                <div>
+                  <label style={L} htmlFor="cli-iva">Condición de IVA</label>
+                  <select id="cli-iva" className="select" value={form.condicionIVA} onChange={sf('condicionIVA')}>
+                    <option value="">Sin dato</option>
+                    {CONDICIONES_IVA.map(c=><option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
               <div className="form-grid form-grid-2">
                 <div><label style={L}>Teléfono</label><input className="input" value={form.telefono} onChange={sf('telefono')}/></div>
                 <div><label style={L}>Email</label><input type="email" className="input" value={form.email} onChange={sf('email')}/></div>
