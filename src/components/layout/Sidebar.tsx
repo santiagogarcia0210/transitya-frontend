@@ -8,7 +8,7 @@ import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import { useUserRol } from '@/hooks/useUserRol';
-import { CHOFER_HREFS } from '@/lib/navAccess';
+import { linksChofer } from '@/lib/navAccess';
 import { armarGrupos, PRINCIPALES_ADMIN, PRINCIPALES_CHOFER, TIPOS_CON_BENEFICIARIOS, TITULO_GESTION, type Grupo } from '@/lib/navGrupos';
 import MiEmpresaModal from '@/components/MiEmpresaModal';
 import {
@@ -16,7 +16,7 @@ import {
   IconTrendingDown, IconTrendingUp, IconReceipt, IconChartBar,
   IconCalendarStats, IconSettings, IconFileDescription,
   IconArrowsTransferUp, IconFolderOpen, IconCreditCard,
-  IconPackage, IconBike, IconMap, IconSearch, IconCar,
+  IconPackage, IconBike, IconMap, IconSearch, IconCar, IconTruck,
   IconMapPin, IconBuilding, IconLogout, IconChecklist, IconFolders, IconFileInvoice, IconListDetails, IconMail, IconUsersGroup,
   type Icon,
 } from '@tabler/icons-react';
@@ -52,11 +52,12 @@ const ESCOLAR_EXTRAS: LinkItem[] = [
   { href: '/dashboard/facturacion',        label: 'Facturación',        icon: IconCreditCard },
 ];
 
-// Pool completo para el chofer: UNIVERSAL + mi-ruta (no está en ninguna lista admin).
-// Filtrado por CHOFER_HREFS (navAccess.ts) — no editar la lista de acceso aquí.
+// Pool completo para el chofer: UNIVERSAL + mi-ruta + mis-viajes (no están en ninguna lista admin).
+// Filtrado por navAccess.ts (CHOFER_HREFS y lo que suma cada rubro) — no editar la lista de acceso aquí.
 const ALL_SIDEBAR_ITEMS: LinkItem[] = [
   ...UNIVERSAL,
   { href: '/dashboard/mi-ruta', label: 'Mi ruta', icon: IconMapPin },
+  { href: '/dashboard/mis-viajes', label: 'Mis viajes', icon: IconTruck },
 ];
 
 const TYPE_EXTRAS: Record<string, LinkItem[]> = {
@@ -100,8 +101,9 @@ export default function Sidebar({ abierto = false, panelRef, onCerrar }: {
 
   const grupos = useMemo<Grupo<LinkItem>[]>(() => {
     if (esChofer) {
-      const pool = ALL_SIDEBAR_ITEMS.filter(l => CHOFER_HREFS.has(l.href));
-      return armarGrupos(pool, PRINCIPALES_CHOFER, [], 'General');
+      // Sin extras del rubro (escolar, especial, traslado) delRubro queda vacío: el mismo menú de siempre.
+      const { pool, delRubro } = linksChofer(ALL_SIDEBAR_ITEMS, tipo);
+      return armarGrupos(pool, PRINCIPALES_CHOFER, delRubro, delRubro.length ? (TITULO_GESTION[tipo || ''] ?? 'Gestión') : 'General');
     }
     const extras: LinkItem[] = (tipo ? TYPE_EXTRAS[tipo] : undefined) ?? [];
     const conBenef = tipo && TIPOS_CON_BENEFICIARIOS.has(tipo) ? [BENEFICIARIOS] : [];
