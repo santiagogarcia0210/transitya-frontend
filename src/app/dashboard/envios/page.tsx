@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
-import { IconPackage, IconTrash, IconPencil, IconPlus, IconX, IconRefresh } from '@tabler/icons-react';
+import { IconPackage, IconTrash, IconPencil, IconPlus, IconX, IconRefresh, IconFileInvoice, IconListDetails } from '@tabler/icons-react';
 import {
   API_PAQ, ESTADOS_ENVIO, ESTADO_LABEL, type Envio, type EstadoEnvio,
   normEnvio, lista, mensajeError, fmtPesos, aInputFecha,
@@ -43,6 +44,7 @@ export default function EnviosPage() {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [filtro, setFiltro] = useState('');
   const [busq, setBusq] = useState('');
+  const [soloAFacturar, setSoloAFacturar] = useState(false);
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -70,13 +72,18 @@ export default function EnviosPage() {
     if (errores.length) setErrorCarga('No se pudo cargar ' + errores.join('; '));
     setLoading(false);
   }, []);
-  useEffect(() => { if (tipo === 'paqueteria') cargar(); }, [tipo, cargar]);
+  useEffect(() => {
+    if (tipo !== 'paqueteria') return;
+    const t = window.setTimeout(cargar, 0);
+    return () => window.clearTimeout(t);
+  }, [tipo, cargar]);
 
   const grupo = RESUMEN.find(g => g.clave === filtro);
   const filtrados = envios.filter(e => {
     const q = busq.trim().toLowerCase();
     if (q && ![e.nroEnvio, e.clienteNombre, e.descripcion, e.direccionDestino, e.repartidorNombre].some(v => v.toLowerCase().includes(q))) return false;
     if (grupo && !grupo.estados.includes(e.estado)) return false;
+    if (soloAFacturar && !(e.estado === 'entregado' && !e.facturado)) return false;
     return true;
   });
 
@@ -132,7 +139,7 @@ export default function EnviosPage() {
         <div>
           <h2 className="section-title"><IconPackage size={16} stroke={1.8} aria-hidden="true" className="ico" /> Envíos</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text2)', marginTop: '.2rem' }}>
-            {filtrados.length} envío{filtrados.length !== 1 ? 's' : ''}{filtro || busq ? ' con el filtro actual' : ''}
+            {filtrados.length} envío{filtrados.length !== 1 ? 's' : ''}{filtro || busq || soloAFacturar ? ' con el filtro actual' : ''}
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => abrir()}><IconPlus size={16} stroke={2} aria-hidden="true" className="ico" /> Nuevo envío</button>
@@ -160,7 +167,10 @@ export default function EnviosPage() {
 
       <div className="filter-bar">
         <input className="input" aria-label="Buscar envíos" placeholder="Buscar N° de envío, cliente, destino o repartidor…" value={busq} onChange={e => setBusq(e.target.value)} />
-        {(busq || filtro) && <button className="btn btn-secondary" onClick={() => { setBusq(''); setFiltro(''); }}><IconX size={14} stroke={2} aria-hidden="true" className="ico" /> Limpiar</button>}
+        <button type="button" className={`btn ${soloAFacturar ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={soloAFacturar} onClick={() => setSoloAFacturar(v => !v)}>
+          <IconFileInvoice size={16} stroke={1.8} aria-hidden="true" className="ico" /> Pendientes de facturación ({envios.filter(e => e.estado === 'entregado' && !e.facturado).length})
+        </button>
+        {(busq || filtro || soloAFacturar) && <button className="btn btn-secondary" onClick={() => { setBusq(''); setFiltro(''); setSoloAFacturar(false); }}><IconX size={14} stroke={2} aria-hidden="true" className="ico" /> Limpiar</button>}
       </div>
 
       {loading ? (
@@ -176,7 +186,7 @@ export default function EnviosPage() {
                   <span style={{ fontSize: '.9rem', fontWeight: 600, color: 'var(--text)' }}>{e.clienteNombre || 'Sin cliente'}</span>
                   {e.nroEnvio && <span className="badge badge-gray" style={{ fontVariantNumeric: 'tabular-nums' }}>{e.nroEnvio}</span>}
                   <EstadoEnvioBadge estado={e.estado} />
-                  {e.facturado && <span className="badge badge-green">Facturado</span>}
+                  {e.facturado ? <span className="badge badge-green">Facturado</span> : e.estado === 'entregado' ? <span className="badge badge-amber">A facturar</span> : null}
                 </span>
                 <span style={{ display: 'block', fontSize: '.78rem', color: 'var(--text2)', marginTop: '.15rem' }}>
                   {[e.fecha, e.repartidorNombre || 'Sin repartidor', e.direccionDestino, e.bultos > 0 ? `${e.bultos} bulto${e.bultos !== 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}
@@ -184,6 +194,9 @@ export default function EnviosPage() {
               </button>
               {e.precio > 0 && <p style={{ fontSize: '.95rem', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)' }}>{fmtPesos(e.precio)}</p>}
 
+              <Link href={`/dashboard/envios/${e.id}`} className="btn btn-secondary" style={{ fontSize: '.78rem', padding: '.3rem .6rem' }}>
+                <IconListDetails size={16} stroke={1.8} aria-hidden="true" className="ico" /> Detalle
+              </Link>
               <select className="select" aria-label={`Estado del envío ${e.nroEnvio}`}
                 style={{ fontSize: '.78rem', padding: '.3rem .5rem', width: 'auto', minWidth: 120, flexShrink: 0, opacity: cambiandoId === e.id ? .6 : 1 }}
                 value={e.estado} disabled={cambiandoId === e.id}
