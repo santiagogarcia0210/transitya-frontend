@@ -5,7 +5,6 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import Sidebar from '@/components/layout/Sidebar';
 import BottomNav from '@/components/layout/BottomNav';
-import FlowFieldBackground from '@/components/ui/FlowFieldBackground';
 import TrialExpiredModal from '@/components/ui/TrialExpiredModal';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +28,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="dashboard-layout" style={{ minHeight: '100vh', background: 'var(--bg)', position: 'relative' }}>
-      <FlowFieldBackground intensity="subtle" />
       <Sidebar />
       <main className="dashboard-main" style={{ position: 'relative', overflowY: 'auto', minHeight: '100vh' }}>
         {children}

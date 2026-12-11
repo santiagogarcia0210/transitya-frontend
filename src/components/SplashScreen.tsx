@@ -207,7 +207,7 @@ export default function SplashScreen() {
 
       <div style={{
         position: 'absolute', bottom: 24, zIndex: 1,
-        fontFamily: "'Inter',sans-serif", fontSize: 11,
+        fontFamily: 'var(--font)', fontSize: 11,
         color: '#1e3a5f', letterSpacing: '.06em',
       }}>
         v2.0 · multiempresa
@@ -275,7 +275,7 @@ function SplashText() {
     }}>
       <PatternText fontSize="1.85rem" tag="span">Transit·Ya</PatternText>
       <div style={{
-        fontFamily: "'Inter',sans-serif", fontSize: 11, color: '#4a6a8a',
+        fontFamily: 'var(--font)', fontSize: 11, color: '#4a6a8a',
         marginTop: 6, letterSpacing: '.12em', textTransform: 'uppercase',
       }}>
         Gestión de transporte

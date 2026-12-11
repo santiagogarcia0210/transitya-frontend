@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { signInWithEmailAndPassword, signInWithCustomToken } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
-import FlowFieldBackground from '@/components/ui/FlowFieldBackground';
 import PatternText from '@/components/ui/PatternText';
 import Button from '@/components/ui/Button';
 
@@ -127,7 +126,6 @@ export default function LoginPage() {
       padding: '1.5rem',
       overflow: 'hidden',
     }}>
-      <FlowFieldBackground intensity="full" />
       {/* Wordmark above card */}
       <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', marginBottom: '1.5rem' }}>
         <PatternText fontSize="2.25rem" tag="h1">Transit·Ya</PatternText>

@@ -109,7 +109,7 @@ export default function Sidebar() {
         <div className="sidebar-logo-area">
           <div className="logo-beam" style={{ borderRadius: 8, flexShrink: 0 }}>
             <Image
-              src="/assets/logo-icon.png"
+              src="/icon-192.png"
               alt="Transit·Ya"
               width={32}
               height={32}
