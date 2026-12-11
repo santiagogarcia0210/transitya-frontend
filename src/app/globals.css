@@ -1241,7 +1241,7 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
 .pz-superficie {
   position: relative; container: pizarra / inline-size;
   padding: .9rem 1rem 1rem; border-radius: 16px; color: var(--pz-tinta);
-  background: var(--bg3); border: 1px solid var(--border);
+  background: var(--bg3); border: 2px solid var(--cielo);
 }
 
 /* Cabecera de la pizarra (va dentro del marco): título y resumen en la misma línea */
