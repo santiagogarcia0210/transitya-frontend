@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useRequireAdmin } from '@/hooks/useRequireAdmin';
+import { IconReceipt, IconTrash, IconPencil, IconBuildingBank, IconSearch, IconFileText } from '@tabler/icons-react';
 
 type Tab = 'comprobantes' | 'arca';
 
@@ -200,15 +201,15 @@ export default function FacturacionPage() {
   return (
     <div>
       <div className="section-header" style={{marginBottom:'1rem'}}>
-        <h2 className="section-title">🧾 Facturación</h2>
+        <h2 className="section-title"><IconReceipt size={16} stroke={1.8} aria-hidden="true" className="ico" /> Facturación</h2>
       </div>
 
       {/* Tabs */}
       <div style={{display:'flex',gap:'.35rem',flexWrap:'wrap',marginBottom:'1.25rem',borderBottom:'1px solid var(--border)',paddingBottom:'.75rem'}}>
         {([
-          {key:'comprobantes' as Tab, label:'📄 Comprobantes'},
-          {key:'arca'          as Tab, label:'🏛️ AFIP/ARCA'},
-        ] as {key:Tab;label:string}[]).map(t=>(
+          {key:'comprobantes' as Tab, label:<><IconFileText size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Comprobantes"}</>},
+          {key:'arca'          as Tab, label:<><IconBuildingBank size={16} stroke={1.8} aria-hidden="true" className="ico" />{" AFIP/ARCA"}</>},
+        ] as {key:Tab;label:React.ReactNode}[]).map(t=>(
           <button key={t.key} className={tab===t.key?'btn btn-primary':'btn btn-secondary'}
             style={{fontSize:'.82rem'}} onClick={()=>setTab(t.key)}>{t.label}</button>
         ))}
@@ -249,7 +250,7 @@ export default function FacturacionPage() {
           {loadingF?(
             <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
           ):filtrados.length===0?(
-            <div className="empty-state"><div className="empty-icon">🧾</div><p>Sin facturas</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconReceipt size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin facturas</p></div>
           ):(
             <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
               {filtrados.map(f=>(
@@ -272,7 +273,7 @@ export default function FacturacionPage() {
                     </div>
                   ):(
                     <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                      onClick={ev=>{ev.stopPropagation();setDelId(f.id);}}>🗑</button>
+                      onClick={ev=>{ev.stopPropagation();setDelId(f.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                   )}
                 </div>
               ))}
@@ -282,7 +283,7 @@ export default function FacturacionPage() {
             <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.65)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:'1rem'}}
               onClick={e=>{if(e.target===e.currentTarget)cerrarFac();}}>
               <div className="card" style={{width:'100%',maxWidth:'520px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
-                <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>{form.id?'✏️ Editar':'+ Nueva factura'}</h3>
+                <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>{form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar"}</>:'+ Nueva factura'}</h3>
                 <div className="form-grid">
                   <div className="form-grid form-grid-2">
                     <div><label style={L}>Fecha *</label><input type="date" className="input" value={form.fecha} onChange={sfFac('fecha')}/></div>
@@ -299,7 +300,7 @@ export default function FacturacionPage() {
                   </div>
                   <div><label style={L}>Concepto</label><textarea className="textarea" rows={2} value={form.concepto} onChange={sfFac('concepto')}/></div>
                 </div>
-                {msg&&<p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+                {msg&&<p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
                 <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
                   <button className="btn btn-secondary" style={{flex:1}} onClick={cerrarFac}>Cancelar</button>
                   <button className="btn btn-primary" style={{flex:1}} onClick={guardarFac} disabled={saving}>
@@ -354,7 +355,7 @@ export default function FacturacionPage() {
           {loadingA?(
             <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
           ):arcaFiltrada.length===0?(
-            <div className="empty-state"><div className="empty-icon">🏛️</div><p>Sin facturas ARCA</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconBuildingBank size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin facturas ARCA</p></div>
           ):(
             <div className="tabla-wrap">
               <table className="tabla">
@@ -381,7 +382,7 @@ export default function FacturacionPage() {
                       <td style={{textAlign:'center'}}>
                         <span className={`badge ${BADGE_ARCA[f.estado]||'badge-gray'}`}>{f.estado}</span>
                       </td>
-                      <td style={{fontFamily:'monospace',fontSize:'.72rem',color:'var(--text3)'}}>{f.cae||'—'}</td>
+                      <td style={{fontFamily:'monospace',fontSize:'.72rem',color:'var(--text3)'}}>{f.cae||'-'}</td>
                       <td onClick={ev=>ev.stopPropagation()}>
                         {f.estado==='emitida'&&(
                           <button className="btn btn-primary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
@@ -404,7 +405,7 @@ export default function FacturacionPage() {
               onClick={e=>{if(e.target===e.currentTarget)cerrarA();}}>
               <div className="card" style={{width:'100%',maxWidth:'580px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
                 <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-                  {formA.id?'✏️ Editar factura ARCA':'+ Nueva factura ARCA'}
+                  {formA.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar factura ARCA"}</>:'+ Nueva factura ARCA'}
                 </h3>
                 <div className="form-grid">
                   <div>
@@ -431,7 +432,7 @@ export default function FacturacionPage() {
                       <button type="button" className="btn btn-secondary"
                         style={{whiteSpace:'nowrap',fontSize:'.78rem',padding:'.45rem .75rem'}}
                         onClick={buscarPadron} disabled={padronLoading}>
-                        {padronLoading?<span className="spinner" style={{width:11,height:11}}/>:'🔍 Buscar'}
+                        {padronLoading?<span className="spinner" style={{width:11,height:11}}/>:<><IconSearch size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Buscar"}</>}
                       </button>
                     </div>
                     {padronErr&&<p style={{fontSize:'.75rem',color:'var(--red)',marginTop:'.25rem'}}>{padronErr}</p>}
@@ -448,7 +449,7 @@ export default function FacturacionPage() {
                     <div><label style={L}>Concepto</label><input className="input" placeholder="Descripción" value={formA.concepto} onChange={sfA('concepto')}/></div>
                   </div>
                 </div>
-                {msgA&&<p style={{fontSize:'.82rem',color:msgA.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msgA.text}</p>}
+                {msgA&&<p className={`alert ${msgA.ok ? 'alert-success' : 'alert-error'}`} role={msgA.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msgA.text}</p>}
                 <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
                   <button className="btn btn-secondary" style={{flex:1}} onClick={cerrarA}>Cancelar</button>
                   <button className="btn btn-primary" style={{flex:1}} onClick={guardarA} disabled={savingA}>

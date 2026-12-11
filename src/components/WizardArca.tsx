@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { IconBuildingBank, IconAlertTriangle, IconLock, IconCircleFilled, IconLink, IconConfetti } from '@tabler/icons-react';
 
 /* ─── Tipos ─────────────────────────────────────────────────────── */
 
@@ -198,7 +199,7 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
 
       {/* Título */}
       <h3 style={{ fontSize: '.95rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.5rem' }}>
-        🏛 Configurar ARCA (facturación electrónica)
+        <IconBuildingBank size={16} stroke={1.8} aria-hidden="true" className="ico" /> Configurar ARCA (facturación electrónica)
       </h3>
 
       {/* ── Indicador de pasos ── */}
@@ -251,12 +252,12 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
             <div className="form-grid form-grid-2">
               <div>
                 <label style={LS}>CUIT</label>
-                <input className="input" value={cuit || '—'} readOnly
+                <input className="input" value={cuit || '-'} readOnly
                   style={{ opacity: .65, cursor: 'default', background: 'var(--bg5)' }} />
               </div>
               <div>
                 <label style={LS}>Condición IVA</label>
-                <input className="input" value={condicionIva || '—'} readOnly
+                <input className="input" value={condicionIva || '-'} readOnly
                   style={{ opacity: .65, cursor: 'default', background: 'var(--bg5)' }} />
               </div>
             </div>
@@ -266,7 +267,7 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
                 borderRadius: 'var(--radius)', padding: '.85rem 1rem',
                 fontSize: '.82rem', color: 'var(--amber)', lineHeight: 1.5,
               }}>
-                ⚠️ Completá primero el CUIT y la Condición IVA en el formulario de arriba y guardá los datos fiscales.
+                <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Completá primero el CUIT y la Condición IVA en el formulario de arriba y guardá los datos fiscales.
               </div>
             )}
           </div>
@@ -288,7 +289,7 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
             borderRadius: 'var(--radius)', padding: '1rem 1.1rem', marginBottom: '1.25rem',
             display: 'flex', gap: '.75rem', alignItems: 'flex-start',
           }}>
-            <span style={{ fontSize: '1.15rem', lineHeight: 1, flexShrink: 0 }}>🔒</span>
+            <span style={{ fontSize: '1.15rem', lineHeight: 1, flexShrink: 0 }}><IconLock size={20} stroke={1.8} aria-hidden="true" className="ico" /></span>
             <div>
               <p style={{ fontSize: '.85rem', color: 'var(--blue-bright)', fontWeight: 700, marginBottom: '.3rem' }}>
                 Tu clave fiscal es privada
@@ -335,8 +336,8 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
                       style={{ accentColor: 'var(--purple)', cursor: 'pointer' }}
                     />
                     {a === 'produccion'
-                      ? '🟢 Producción (facturas reales)'
-                      : '🔵 Homologación (pruebas / testing)'}
+                      ? <><IconCircleFilled size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Producción (facturas reales)"}</>
+                      : <><IconCircleFilled size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Homologación (pruebas / testing)"}</>}
                   </label>
                 ))}
               </div>
@@ -370,7 +371,7 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
             <button className="btn btn-primary" disabled={connecting || !claveFiscal} onClick={conectar}>
               {connecting
                 ? <><span className="spinner" style={{ width: 12, height: 12, borderWidth: 2 }} /> Conectando…</>
-                : '🔗 Conectar con ARCA'}
+                : <><IconLink size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Conectar con ARCA"}</>}
             </button>
           </div>
         </div>
@@ -406,26 +407,26 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
               borderRadius: 'var(--radius)', padding: '.85rem 1rem',
               fontSize: '.82rem', color: 'var(--amber)',
             }}>
-              ⚠️ No se encontraron puntos de venta habilitados para este CUIT.
+              <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> No se encontraron puntos de venta habilitados para este CUIT.
             </div>
           ) : (
             <div>
               <label style={LS} htmlFor="arca-pv">Punto de venta</label>
               <select id="arca-pv" className="select" value={pvSel ?? ''}
                 onChange={e => setPvSel(Number(e.target.value))}>
-                <option value="">— Seleccioná un punto de venta —</option>
+                <option value="">Seleccioná un punto de venta</option>
                 {puntosVenta
                   .filter(pv => pv.Bloqueado !== 'S')
                   .map(pv => (
                     <option key={pv.Nro} value={pv.Nro}>
-                      {String(pv.Nro).padStart(4, '0')} — {pv.EmisionTipo || 'CAE'}
+                      {String(pv.Nro).padStart(4, '0')} - {pv.EmisionTipo || 'CAE'}
                     </option>
                   ))}
                 {puntosVenta
                   .filter(pv => pv.Bloqueado === 'S')
                   .map(pv => (
                     <option key={`bloq-${pv.Nro}`} value={pv.Nro} disabled>
-                      {String(pv.Nro).padStart(4, '0')} — (bloqueado)
+                      {String(pv.Nro).padStart(4, '0')} , (bloqueado)
                     </option>
                   ))}
               </select>
@@ -459,7 +460,7 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
       {/* ══ Paso 3: Listo ════════════════════════════════════════ */}
       {paso === 3 && (
         <div style={{ textAlign: 'center', padding: '.5rem 0 1rem' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>🎉</div>
+          <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}><IconConfetti size={20} stroke={1.8} aria-hidden="true" className="ico" /></div>
           <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text)', marginBottom: '.4rem' }}>
             ¡Configuración completada!
           </p>
@@ -479,7 +480,7 @@ export default function WizardArca({ cuit, condicionIva, onComplete }: Props) {
             <div>
               <strong style={{ color: 'var(--text3)' }}>Punto de venta:</strong>{' '}
               <span style={{ color: 'var(--text)' }}>
-                {pvSel != null ? String(pvSel).padStart(4, '0') : '—'}
+                {pvSel != null ? String(pvSel).padStart(4, '0') : '-'}
               </span>
             </div>
             <div>

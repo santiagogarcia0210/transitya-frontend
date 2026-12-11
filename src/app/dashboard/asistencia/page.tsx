@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
+import { IconCircleCheck, IconCar, IconBeach, IconCalendar, IconDeviceFloppy, IconLock, IconChartBar, IconSquareFilled, IconSearch, IconBolt, IconBell, IconRefresh, IconPlayerPlay, IconDeviceMobile, IconTool, IconBus, IconRobot, IconAlertTriangle, IconUsers, IconSettings, IconCircleX } from '@tabler/icons-react';
 
 /* ─── Helpers fecha ──────────────────────────────────────────────────── */
 
@@ -35,11 +36,11 @@ interface Perfil     { id:string; rol:string; vehiculo:string; nombre:string; }
 /* ─── Constantes UI ──────────────────────────────────────────────────── */
 
 const L: React.CSSProperties = { display:'block', fontSize:'.78rem', color:'var(--text3)', marginBottom:'.3rem', fontWeight:500 };
-const TABS_DEF: { key:Tab; label:string }[] = [
-  { key:'tomar',     label:'✅ Tomar asistencia' },
-  { key:'reporte',   label:'📊 Reporte mensual' },
-  { key:'calendario',label:'📅 Calendario' },
-  { key:'buscar',    label:'🔍 Buscar beneficiario' },
+const TABS_DEF: { key:Tab; label:React.ReactNode }[] = [
+  { key:'tomar',     label:<><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Tomar asistencia"}</> },
+  { key:'reporte',   label:<><IconChartBar size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Reporte mensual"}</> },
+  { key:'calendario',label:<><IconCalendar size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Calendario"}</> },
+  { key:'buscar',    label:<><IconSearch size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Buscar beneficiario"}</> },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════ */
@@ -60,8 +61,8 @@ export default function AsistenciaPage() {
   const [tab, setTab] = useState<Tab>('tomar');
   const tabs = [
     ...TABS_DEF,
-    ...(esAdmin ? [{ key:'asignacion' as Tab, label:'👥 Asignación' }] : []),
-    ...(esAdmin ? [{ key:'admin' as Tab, label:'⚙ Admin' }] : []),
+    ...(esAdmin ? [{ key:'asignacion' as Tab, label:<><IconUsers size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Asignación"}</> }] : []),
+    ...(esAdmin ? [{ key:'admin' as Tab, label:<><IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Admin"}</> }] : []),
   ];
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -412,7 +413,7 @@ export default function AsistenciaPage() {
     const lista = dAsig[chofer.id] || [];
     if (!lista.length) return;
     setDOptim(p => ({ ...p, [chofer.id]: true }));
-    setDMsg(p => ({ ...p, [chofer.id]: { text:'🤖 Consultando IA…', ok:true } }));
+    setDMsg(p => ({ ...p, [chofer.id]: { text:'Consultando IA…', ok:true } }));
     try {
       const r = await api.post('/api/asistencia/optimizar', {
         choferId:     chofer.id,
@@ -434,7 +435,7 @@ export default function AsistenciaPage() {
         setDMsg(p => ({
           ...p,
           [chofer.id]: {
-            text: fuente === 'ia' ? '🤖 Orden optimizado por IA' : `⚡ Orden por horario (${r.data.razonFallback || 'fallback'})`,
+            text: fuente === 'ia' ? 'Orden optimizado por IA' : `Orden por horario (${r.data.razonFallback || 'fallback'})`,
             ok: true,
           },
         }));
@@ -473,7 +474,7 @@ export default function AsistenciaPage() {
     }).catch(() => {});
     api.get('/api/admin/trigger-cierre').then(r => {
       setTriggerEstado(r.data?.activo
-        ? `● Activo — última actualización: ${r.data.actualizadoEn || 'desconocida'}`
+        ? `● Activo, última actualización: ${r.data.actualizadoEn || 'desconocida'}`
         : '○ No configurado');
     }).catch(() => { setTriggerEstado('○ No configurado'); });
   }, [tab, esAdmin]);
@@ -482,7 +483,7 @@ export default function AsistenciaPage() {
     setLoadingTrigger(true);
     try {
       const r = await api.post('/api/admin/trigger-cierre', {});
-      setTriggerEstado(`● Activo — ${new Date().toLocaleString('es-AR')}`);
+      setTriggerEstado(`● Activo, ${new Date().toLocaleString('es-AR')}`);
       setMsgAlertas({ text: r.data?.mensaje || '✓ Trigger instalado', ok: true });
     } catch { setMsgAlertas({ text: 'Error al instalar trigger', ok: false }); }
     setLoadingTrigger(false);
@@ -493,7 +494,7 @@ export default function AsistenciaPage() {
     try {
       const r = await api.get('/api/admin/trigger-cierre');
       setTriggerEstado(r.data?.activo
-        ? `● Activo — última actualización: ${r.data.actualizadoEn || 'desconocida'}`
+        ? `● Activo, última actualización: ${r.data.actualizadoEn || 'desconocida'}`
         : '○ No configurado');
     } catch { setTriggerEstado('○ Error al verificar'); }
     setLoadingTrigger(false);
@@ -555,7 +556,7 @@ export default function AsistenciaPage() {
     <div>
       {/* Header */}
       <div className="section-header" style={{ marginBottom: '1rem' }}>
-        <h2 className="section-title">✅ Asistencia</h2>
+        <h2 className="section-title"><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /> Asistencia</h2>
         {esAdmin && <span className="badge badge-red" style={{ fontSize: '.72rem' }}>Admin</span>}
       </div>
 
@@ -563,7 +564,7 @@ export default function AsistenciaPage() {
       {esChofer && (
         <div className="card" style={{ padding:'.75rem 1.25rem', marginBottom:'1rem',
           display:'flex', alignItems:'center', gap:'.75rem', flexWrap:'wrap' }}>
-          <span style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)', whiteSpace:'nowrap' }}>🚗 Mi Vehículo</span>
+          <span style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)', whiteSpace:'nowrap' }}><IconCar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Mi Vehículo</span>
           <input className="input" style={{ flex:1, minWidth:160, maxWidth:280 }}
             placeholder="Ej: VW Crafter AA123BB"
             value={vehiculoVal} onChange={e => setVehiculoVal(e.target.value)}
@@ -628,7 +629,7 @@ export default function AsistenciaPage() {
 
           {esFindeSemana(fechaISO) ? (
             <div className="card" style={{ textAlign:'center', padding:'2rem', color:'var(--text3)' }}>
-              <p style={{ fontSize:'1.5rem', marginBottom:'.5rem' }}>🏖️</p>
+              <p style={{ fontSize:'1.5rem', marginBottom:'.5rem' }}><IconBeach size={20} stroke={1.8} aria-hidden="true" className="ico" /></p>
               <p style={{ fontSize:'.95rem', fontWeight:600 }}>No hay asistencia los fines de semana</p>
               <p style={{ fontSize:'.8rem', marginTop:'.25rem' }}>
                 {new Date(fechaISO+'T00:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}
@@ -640,7 +641,7 @@ export default function AsistenciaPage() {
             </div>
           ) : filtradosH.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">📅</div>
+              <div className="empty-icon"><IconCalendar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
               <p>Sin beneficiarios programados para este día</p>
               <p style={{ fontSize: '.8rem', marginTop: '.25rem' }}>
                 {new Date(fechaISO + 'T00:00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -677,15 +678,15 @@ export default function AsistenciaPage() {
 
               <div style={{ display:'flex', alignItems:'center', gap:'.75rem', flexWrap:'wrap' }}>
                 <button className="btn btn-primary" onClick={guardarAsistencia} disabled={savingH}>
-                  {savingH ? <><span className="spinner" style={{width:12,height:12}}/> Guardando…</> : '💾 Guardar asistencia'}
+                  {savingH ? <><span className="spinner" style={{width:12,height:12}}/> Guardando…</> : <><IconDeviceFloppy size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Guardar asistencia"}</>}
                 </button>
                 {esAdmin && (
                   <button className="btn btn-danger" style={{ fontSize:'.82rem' }} onClick={cerrarDia} disabled={cerrandoD}>
-                    {cerrandoD ? <><span className="spinner" style={{width:12,height:12}}/> …</> : '🔒 Cerrar día'}
+                    {cerrandoD ? <><span className="spinner" style={{width:12,height:12}}/> …</> : <><IconLock size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Cerrar día"}</>}
                   </button>
                 )}
                 {msgH && (
-                  <span style={{ fontSize:'.82rem', color: msgH.ok ? 'var(--green)' : 'var(--red)' }}>{msgH.text}</span>
+                  <span style={{ fontSize:'.82rem', color: msgH.ok ? 'var(--green)' : 'var(--red)' }}>{msgH.ok ? <IconCircleCheck size={14} stroke={1.8} aria-hidden="true" className="ico" /> : <IconCircleX size={14} stroke={1.8} aria-hidden="true" className="ico" />}{' '}{msgH.text}</span>
                 )}
               </div>
             </>
@@ -715,7 +716,7 @@ export default function AsistenciaPage() {
           {loadingR ? (
             <div style={{ display:'flex', alignItems:'center', gap:'.75rem', color:'var(--text3)', padding:'2rem' }}><span className="spinner"/> Cargando reporte…</div>
           ) : reporte.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">📊</div><p>Sin datos para {MESES[repMes-1]} {repAnio}</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconChartBar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin datos para {MESES[repMes-1]} {repAnio}</p></div>
           ) : (
             <div style={{ display:'flex', flexDirection:'column', gap:'1.25rem' }}>
               {reporte.map(grupo => {
@@ -726,7 +727,7 @@ export default function AsistenciaPage() {
                   <div key={grupo.chofer}>
                     <p style={{ fontSize:'.82rem', fontWeight:700, color:'var(--text3)', textTransform:'uppercase',
                       letterSpacing:'.06em', marginBottom:'.5rem' }}>
-                      🚗 {grupo.chofer || 'Sin chofer'}
+                      <IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {grupo.chofer || 'Sin chofer'}
                     </p>
                     <div className="tabla-wrap">
                       <table className="tabla">
@@ -748,7 +749,7 @@ export default function AsistenciaPage() {
                               <td style={{ textAlign:'center' }}>{r.total}</td>
                               <td style={{ textAlign:'center' }}>
                                 <span className={`badge ${r.total>0&&r.presentes/r.total>=.8?'badge-green':r.total>0&&r.presentes/r.total>=.5?'badge-amber':'badge-red'}`}>
-                                  {r.total>0 ? `${Math.round(r.presentes/r.total*100)}%` : '—'}
+                                  {r.total>0 ? `${Math.round(r.presentes/r.total*100)}%` : '-'}
                                 </span>
                               </td>
                             </tr>
@@ -758,7 +759,7 @@ export default function AsistenciaPage() {
                             <td style={{ textAlign:'center', color:'var(--green)' }}>{totalP}</td>
                             <td style={{ textAlign:'center', color:'var(--red)' }}>{totalA}</td>
                             <td style={{ textAlign:'center' }}>{totalT}</td>
-                            <td style={{ textAlign:'center' }}>{totalT>0?`${Math.round(totalP/totalT*100)}%`:'—'}</td>
+                            <td style={{ textAlign:'center' }}>{totalT>0?`${Math.round(totalP/totalT*100)}%`:'-'}</td>
                           </tr>
                         </tbody>
                       </table>
@@ -827,13 +828,13 @@ export default function AsistenciaPage() {
                           {datos.presentes}P {datos.ausentes>0?`${datos.ausentes}A`:''}
                         </p>
                       )}
-                      {datos?.cerrado && <p style={{ fontSize:'.6rem', color:'var(--green)' }}>🔒</p>}
+                      {datos?.cerrado && <p style={{ fontSize:'.6rem', color:'var(--green)' }}><IconLock size={20} stroke={1.8} aria-hidden="true" className="ico" /></p>}
                     </div>
                   );
                 })}
               </div>
               <div style={{ display:'flex', gap:'1rem', marginTop:'.75rem', fontSize:'.72rem', color:'var(--text3)' }}>
-                <span>🟩 ≥80% · 🟨 ≥50% · 🟥 &lt;50% · 🔒 Cerrado</span>
+                <span><IconSquareFilled size={16} stroke={1.8} aria-hidden="true" className="ico" /> ≥80% · <IconSquareFilled size={16} stroke={1.8} aria-hidden="true" className="ico" /> ≥50% · <IconSquareFilled size={16} stroke={1.8} aria-hidden="true" className="ico" /> &lt;50% · <IconLock size={16} stroke={1.8} aria-hidden="true" className="ico" /> Cerrado</span>
               </div>
             </div>
           )}
@@ -845,7 +846,7 @@ export default function AsistenciaPage() {
               onClick={() => setDiaModal(null)}>
               <div className="card" style={{ padding:'1.5rem', width:280 }} onClick={e => e.stopPropagation()}>
                 <h3 style={{ fontSize:'.95rem', fontWeight:700, color:'var(--text)', marginBottom:'1rem' }}>
-                  Día {diaModal.dia} — {MESES[calMes-1]} {calAnio}
+                  Día {diaModal.dia} - {MESES[calMes-1]} {calAnio}
                 </h3>
                 <div style={{ display:'grid', gap:'.5rem' }}>
                   <div style={{ display:'flex', justifyContent:'space-between' }}>
@@ -856,7 +857,7 @@ export default function AsistenciaPage() {
                     <span style={{ color:'var(--text3)', fontSize:'.85rem' }}>Ausentes</span>
                     <span style={{ fontWeight:700, color:'var(--red)' }}>{diaModal.data.ausentes}</span>
                   </div>
-                  {diaModal.data.cerrado && <span className="badge badge-green" style={{ alignSelf:'flex-start' }}>🔒 Día cerrado</span>}
+                  {diaModal.data.cerrado && <span className="badge badge-green" style={{ alignSelf:'flex-start' }}><IconLock size={16} stroke={1.8} aria-hidden="true" className="ico" /> Día cerrado</span>}
                 </div>
                 <button className="btn btn-secondary" style={{ width:'100%', marginTop:'1rem' }} onClick={() => setDiaModal(null)}>Cerrar</button>
               </div>
@@ -873,7 +874,7 @@ export default function AsistenciaPage() {
               value={busqTxt} onChange={e => setBusqTxt(e.target.value)} />
             <button className="btn btn-primary" style={{ flexShrink:0 }}
               onClick={() => buscarAsistencia(busqTxt)} disabled={loadingBq||busqTxt.length<2}>
-              {loadingBq ? <span className="spinner" style={{width:12,height:12}}/> : '🔍 Buscar'}
+              {loadingBq ? <span className="spinner" style={{width:12,height:12}}/> : <><IconSearch size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Buscar"}</>}
             </button>
             {busqTxt && <button className="btn btn-secondary" onClick={()=>{setBusqTxt('');setBusqResultado(null);}}>✕</button>}
           </div>
@@ -888,7 +889,7 @@ export default function AsistenciaPage() {
               <div className="card" style={{ padding:'.75rem 1rem', marginBottom:'1rem' }}>
                 <p style={{ fontWeight:600, color:'var(--text)' }}>{busqResultado.beneficiario.nombre}</p>
                 {busqResultado.beneficiario.chofer && (
-                  <p style={{ fontSize:'.78rem', color:'var(--text3)' }}>🚗 {busqResultado.beneficiario.chofer}</p>
+                  <p style={{ fontSize:'.78rem', color:'var(--text3)' }}><IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {busqResultado.beneficiario.chofer}</p>
                 )}
               </div>
 
@@ -942,7 +943,7 @@ export default function AsistenciaPage() {
 
           {/* Cierre automático del día */}
           <div className="card" style={{ padding: '1.25rem' }}>
-            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.5rem' }}>⚡ Cierre automático de día</p>
+            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.5rem' }}><IconBolt size={16} stroke={1.8} aria-hidden="true" className="ico" /> Cierre automático de día</p>
             <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginBottom: '.75rem', lineHeight: 1.6 }}>
               Instala un trigger que marca ausentes automáticamente a las 20:00 todos los días hábiles.
             </p>
@@ -955,7 +956,7 @@ export default function AsistenciaPage() {
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" style={{ fontSize: '.82rem' }}
                 onClick={instalarTrigger} disabled={loadingTrigger}>
-                {loadingTrigger ? <><span className="spinner" style={{width:10,height:10}}/> …</> : '⚡ Instalar trigger'}
+                {loadingTrigger ? <><span className="spinner" style={{width:10,height:10}}/> …</> : <><IconBolt size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Instalar trigger"}</>}
               </button>
               <button className="btn btn-secondary" style={{ fontSize: '.82rem' }}
                 onClick={verificarTrigger} disabled={loadingTrigger}>
@@ -966,7 +967,7 @@ export default function AsistenciaPage() {
 
           {/* Configuración de alertas */}
           <div className="card" style={{ padding: '1.25rem' }}>
-            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.75rem' }}>🔔 Configuración de alertas</p>
+            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.75rem' }}><IconBell size={16} stroke={1.8} aria-hidden="true" className="ico" /> Configuración de alertas</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.75rem', marginBottom: '.75rem' }}>
               <div>
                 <label style={L}>Monto máx egreso ($)</label>
@@ -990,7 +991,7 @@ export default function AsistenciaPage() {
               <label htmlFor="alerta-activo-asist" style={{ fontSize: '.85rem', color: 'var(--text2)' }}>Alertas activas</label>
             </div>
             {msgAlertas && (
-              <p style={{ fontSize: '.78rem', color: msgAlertas.ok ? 'var(--green)' : 'var(--red)', marginBottom: '.5rem' }}>
+              <p className={`alert ${msgAlertas.ok ? 'alert-success' : 'alert-error'}`} role={msgAlertas.ok ? 'status' : 'alert'} style={{ fontSize: '.78rem', marginBottom: '.5rem' }}>
                 {msgAlertas.text}
               </p>
             )}
@@ -1002,44 +1003,44 @@ export default function AsistenciaPage() {
 
           {/* Renovación automática de mes */}
           <div className="card" style={{ padding: '1.25rem' }}>
-            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.5rem' }}>🔄 Renovación automática de mes</p>
+            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.5rem' }}><IconRefresh size={16} stroke={1.8} aria-hidden="true" className="ico" /> Renovación automática de mes</p>
             <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginBottom: '.75rem', lineHeight: 1.6 }}>
               Instala un trigger que el 1° de cada mes genera automáticamente la planilla de asistencia del nuevo mes.
             </p>
             {msgRenovacion && (
-              <p style={{ fontSize: '.78rem', color: msgRenovacion.ok ? 'var(--green)' : 'var(--red)', marginBottom: '.5rem' }}>
+              <p className={`alert ${msgRenovacion.ok ? 'alert-success' : 'alert-error'}`} role={msgRenovacion.ok ? 'status' : 'alert'} style={{ fontSize: '.78rem', marginBottom: '.5rem' }}>
                 {msgRenovacion.text}
               </p>
             )}
             <button className="btn btn-primary" style={{ fontSize: '.82rem' }}
               onClick={instalarTriggerRenovacion} disabled={loadingRenovacion}>
-              {loadingRenovacion ? <><span className="spinner" style={{width:10,height:10}}/> …</> : '▶ Instalar trigger renovación'}
+              {loadingRenovacion ? <><span className="spinner" style={{width:10,height:10}}/> …</> : <><IconPlayerPlay size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Instalar trigger renovación"}</>}
             </button>
           </div>
 
           {/* Reporte diario por WhatsApp */}
           <div className="card" style={{ padding: '1.25rem' }}>
-            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.5rem' }}>📲 Reporte diario por WhatsApp</p>
+            <p style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '.5rem' }}><IconDeviceMobile size={16} stroke={1.8} aria-hidden="true" className="ico" /> Reporte diario por WhatsApp</p>
             <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginBottom: '.75rem', lineHeight: 1.6 }}>
-              Todos los días a las 21:00 recibís un resumen por WhatsApp con los egresos del día (con total), remitos cargados y kilometraje — discriminado por chofer.
+              Todos los días a las 21:00 recibís un resumen por WhatsApp con los egresos del día (con total), remitos cargados y kilometraje, discriminado por chofer.
             </p>
             {msgWA && (
-              <p style={{ fontSize: '.78rem', color: msgWA.ok ? 'var(--green)' : 'var(--red)', marginBottom: '.5rem' }}>
+              <p className={`alert ${msgWA.ok ? 'alert-success' : 'alert-error'}`} role={msgWA.ok ? 'status' : 'alert'} style={{ fontSize: '.78rem', marginBottom: '.5rem' }}>
                 {msgWA.text}
               </p>
             )}
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginBottom: '.5rem' }}>
               <button className="btn btn-primary" style={{ fontSize: '.82rem' }}
                 onClick={activarReporteDiarioWA} disabled={loadingWA}>
-                {loadingWA ? <><span className="spinner" style={{width:10,height:10}}/> …</> : '⚡ Activar reporte diario WA'}
+                {loadingWA ? <><span className="spinner" style={{width:10,height:10}}/> …</> : <><IconBolt size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Activar reporte diario WA"}</>}
               </button>
               <button className="btn btn-secondary" style={{ fontSize: '.82rem' }}
                 onClick={enviarReporteAhora} disabled={loadingWA}>
-                📲 Enviar reporte ahora
+                <IconDeviceMobile size={16} stroke={1.8} aria-hidden="true" className="ico" /> Enviar reporte ahora
               </button>
               <button className="btn btn-secondary" style={{ fontSize: '.82rem' }}
                 onClick={probarWA} disabled={loadingWA}>
-                🔧 Probar WA
+                <IconTool size={16} stroke={1.8} aria-hidden="true" className="ico" /> Probar WA
               </button>
             </div>
             <p style={{ fontSize: '.72rem', color: 'var(--text3)' }}>
@@ -1071,7 +1072,7 @@ export default function AsistenciaPage() {
               <span className="spinner"/> Cargando…
             </div>
           ) : dChoferes.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">🚐</div><p>Sin choferes registrados</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconBus size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin choferes registrados</p></div>
           ) : (
             <div style={{ display:'flex', flexDirection:'column', gap:'1.25rem' }}>
               {dChoferes.map(chofer => {
@@ -1093,7 +1094,7 @@ export default function AsistenciaPage() {
                     <div style={{ display:'flex', alignItems:'center', gap:'.75rem', marginBottom:'.85rem', flexWrap:'wrap' }}>
                       <div>
                         <span style={{ fontWeight:700, fontSize:'.95rem', color:'var(--text)' }}>
-                          🚐 {chofer.nombre}
+                          <IconBus size={20} stroke={1.8} aria-hidden="true" className="ico" /> {chofer.nombre}
                         </span>
                         {chofer.vehiculo && (
                           <span style={{ fontSize:'.75rem', color:'var(--text3)', marginLeft:'.5rem' }}>{chofer.vehiculo}</span>
@@ -1109,20 +1110,20 @@ export default function AsistenciaPage() {
                           title="Optimiza el orden de paradas con IA según domicilio y horario de turno">
                           {dOptim[chofer.id]
                             ? <><span className="spinner" style={{width:10,height:10}}/> IA…</>
-                            : '🤖 Optimizar orden'}
+                            : <><IconRobot size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Optimizar orden"}</>}
                         </button>
                         <button className="btn btn-primary btn-sm"
                           disabled={dSaving[chofer.id]}
                           onClick={() => dGuardar(chofer)}>
                           {dSaving[chofer.id]
                             ? <><span className="spinner" style={{width:10,height:10}}/> Guardando…</>
-                            : '💾 Guardar'}
+                            : <><IconDeviceFloppy size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Guardar"}</>}
                         </button>
                       </div>
                     </div>
 
                     {msg?.text && (
-                      <p style={{ fontSize:'.78rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginBottom:'.5rem' }}>
+                      <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.78rem', marginBottom:'.5rem' }}>
                         {msg.text}
                       </p>
                     )}
@@ -1148,9 +1149,9 @@ export default function AsistenciaPage() {
                                 <p style={{ fontSize:'.72rem', color:'var(--text3)' }}>
                                   {b.domicilio}
                                   {(b.horaIngreso && b.horaEgreso) ? (
-                                    ` · 🕐 ${b.tieneHorariosEspeciales ? 'Variable' : `${b.horaIngreso} - ${b.horaEgreso}`}`
+                                    ` · ${b.tieneHorariosEspeciales ? 'Variable' : `${b.horaIngreso} - ${b.horaEgreso}`}`
                                   ) : b.horarioTurno ? (
-                                    ` · 🕐 ${b.horarioTurno}`
+                                    ` · ${b.horarioTurno}`
                                   ) : ''}
                                 </p>
                               )}
@@ -1174,7 +1175,7 @@ export default function AsistenciaPage() {
                       if (dPresentes.length === 0) {
                         return (
                           <p style={{ fontSize:'.78rem', color:'var(--text3)', fontStyle:'italic', marginTop:'.25rem' }}>
-                            ⚠ Sin presentes registrados — tomá asistencia primero en "✅ Tomar asistencia"
+                            <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Sin presentes registrados, tomá asistencia primero en "<IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" /> Tomar asistencia"
                           </p>
                         );
                       }

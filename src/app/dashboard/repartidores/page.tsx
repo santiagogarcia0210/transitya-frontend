@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconBike, IconTrash, IconPencil } from '@tabler/icons-react';
 
 interface Repartidor {
   id: string; nombre: string; telefono: string;
@@ -88,7 +89,7 @@ export default function RepartidoresPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🚴 Repartidores</h2>
+          <h2 className="section-title"><IconBike size={16} stroke={1.8} aria-hidden="true" className="ico" /> Repartidores</h2>
           <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>
             <span style={{color:'var(--green)'}}>{activos} activo{activos!==1?'s':''}</span>
             {inactivos>0 && <> · <span style={{color:'var(--text3)'}}>{inactivos} inactivo{inactivos!==1?'s':''}</span></>}
@@ -107,7 +108,7 @@ export default function RepartidoresPage() {
           <span className="spinner"/> Cargando…
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">🚴</div><p>Sin repartidores</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconBike size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin repartidores</p></div>
       ) : (
         <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
           {filtrados.map(r => (
@@ -130,7 +131,7 @@ export default function RepartidoresPage() {
                 </div>
               ) : (
                 <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={e=>{e.stopPropagation();setDelId(r.id);}}>🗑</button>
+                  onClick={e=>{e.stopPropagation();setDelId(r.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -142,7 +143,7 @@ export default function RepartidoresPage() {
           onClick={e=>{if(e.target===e.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'440px',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?'✏️ Editar repartidor':'+ Nuevo repartidor'}
+              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar repartidor"}</>:'+ Nuevo repartidor'}
             </h3>
             <div className="form-grid">
               <div><label style={L}>Nombre *</label><input className="input" value={form.nombre} onChange={sf('nombre')}/></div>
@@ -162,7 +163,7 @@ export default function RepartidoresPage() {
                 <span style={{fontSize:'.78rem',color:'var(--text3)'}}>{form.activo?'Activo':'Inactivo'}</span>
               </div>
             </div>
-            {msg && <p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>

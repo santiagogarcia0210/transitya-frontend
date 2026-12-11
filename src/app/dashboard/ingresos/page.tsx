@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import { useRequireAdmin } from '@/hooks/useRequireAdmin';
+import { IconCash, IconChartBar, IconPencil, IconClipboardList, IconTrash } from '@tabler/icons-react';
 
 type TabIng = 'carga' | 'buscar' | 'stats';
 
@@ -100,10 +101,10 @@ export default function IngresosPage() {
     try {
       if (form.id) {
         await api.put(`/api/ingresos/${form.id}`, form);
-        setMsgCarga({ text: '✅ Ingreso actualizado.', ok: true });
+        setMsgCarga({ text: 'Ingreso actualizado.', ok: true });
       } else {
         await api.post('/api/ingresos', form);
-        setMsgCarga({ text: '✅ Ingreso guardado.', ok: true });
+        setMsgCarga({ text: 'Ingreso guardado.', ok: true });
         setForm(EMPTY);
       }
       cargar();
@@ -174,7 +175,7 @@ export default function IngresosPage() {
     <div>
       {/* Header */}
       <div className="section-header">
-        <div><div className="section-icon green">💰</div></div>
+        <div><div className="section-icon green"><IconCash size={20} stroke={1.8} aria-hidden="true" className="ico" /></div></div>
         <div style={{ flex:1 }}>
           <div className="section-title">Ingresos</div>
           <div className="section-sub">Cobros y obras sociales</div>
@@ -186,13 +187,13 @@ export default function IngresosPage() {
         <button className={`tab-inner${tab==='carga'?' active':''}`}
           onClick={() => { setTab('carga'); setMsgCarga(null); }}>Nueva carga</button>
         <button className={`tab-inner${tab==='buscar'?' active':''}`} onClick={() => setTab('buscar')}>Consultar</button>
-        <button className={`tab-inner${tab==='stats'?' active':''}`} onClick={() => setTab('stats')}>📊 Estadísticas</button>
+        <button className={`tab-inner${tab==='stats'?' active':''}`} onClick={() => setTab('stats')}><IconChartBar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Estadísticas</button>
       </div>
 
       {/* ═══ TAB CARGA ═══ */}
       {tab === 'carga' && (
         <div className="card">
-          <div className="card-title">{form.id ? `✏️ Editando ingreso` : 'Nuevo ingreso'}</div>
+          <div className="card-title">{form.id ? <><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editando ingreso"}</> : 'Nuevo ingreso'}</div>
           <div className="form-grid">
 
             {/* N° Factura */}
@@ -206,17 +207,17 @@ export default function IngresosPage() {
                 <button type="button"
                   style={{ flex:1, padding:'8px', fontWeight:700, borderRadius:6, cursor:'pointer',
                     border: form.estado==='PRESENTADO' ? '2px solid var(--amber)' : '2px solid var(--border2)',
-                    color: form.estado==='PRESENTADO' ? '#92400e' : 'var(--text3)',
-                    background: form.estado==='PRESENTADO' ? '#fef3c7' : 'var(--bg4)',
+                    color: form.estado==='PRESENTADO' ? 'var(--amber)' : 'var(--text3)',
+                    background: form.estado==='PRESENTADO' ? 'var(--amber-dim)' : 'var(--bg4)',
                   }}
                   onClick={() => setForm(f => ({ ...f, estado: 'PRESENTADO' }))}>
-                  📋 PRESENTADO
+                  <IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> PRESENTADO
                 </button>
                 <button type="button"
                   style={{ flex:1, padding:'8px', fontWeight:700, borderRadius:6, cursor:'pointer',
                     border: form.estado==='PAGADO' ? '2px solid var(--green)' : '2px solid var(--border2)',
-                    color: form.estado==='PAGADO' ? '#065f46' : 'var(--text3)',
-                    background: form.estado==='PAGADO' ? '#d1fae5' : 'var(--bg4)',
+                    color: form.estado==='PAGADO' ? 'var(--green)' : 'var(--text3)',
+                    background: form.estado==='PAGADO' ? 'var(--green-dim)' : 'var(--bg4)',
                   }}
                   onClick={() => setForm(f => ({ ...f, estado: 'PAGADO' }))}>
                   ✓ PAGADO
@@ -242,7 +243,7 @@ export default function IngresosPage() {
           </div>
 
           {msgCarga && (
-            <p style={{ fontSize:'.82rem', color:msgCarga.ok?'var(--green)':'var(--red)', marginTop:'.75rem' }}>
+            <p className={`alert ${msgCarga.ok ? 'alert-success' : 'alert-error'}`} role={msgCarga.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>
               {msgCarga.text}
             </p>
           )}
@@ -308,7 +309,7 @@ export default function IngresosPage() {
                 <strong style={{ color:'var(--green)' }}>{fmt(totalFiltrado)}</strong>
               </p>
               {filtrados.length === 0 ? (
-                <div className="empty-state"><div className="empty-icon">💰</div><p>Sin ingresos registrados</p></div>
+                <div className="empty-state"><div className="empty-icon"><IconCash size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin ingresos registrados</p></div>
               ) : (
                 <div style={{ display:'flex', flexDirection:'column', gap:'.4rem' }}>
                   {filtrados.map(e => (
@@ -339,14 +340,14 @@ export default function IngresosPage() {
                             setForm({ id:e.id, fecha:e.fecha, nroFactura:e.nroFactura, concepto:e.concepto,
                               monto:String(e.monto), obraSocial:e.obraSocial, estado:e.estado, observaciones:e.observaciones });
                             setTab('carga');
-                          }}>✏ Editar</button>
+                          }}><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" /> Editar</button>
                         {confirmDel === e.id ? (
                           <div style={{ display:'flex', gap:2 }}>
                             <button className="btn btn-danger btn-sm" onClick={() => eliminar(e.id)}>✓</button>
                             <button className="btn btn-secondary btn-sm" onClick={() => setConfirmDel(null)}>✕</button>
                           </div>
                         ) : (
-                          <button className="btn btn-secondary btn-sm" onClick={() => setConfirmDel(e.id)}>🗑</button>
+                          <button className="btn btn-secondary btn-sm" onClick={() => setConfirmDel(e.id)}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                         )}
                       </div>
                     </div>
@@ -400,11 +401,11 @@ export default function IngresosPage() {
               </div>
 
               {porObraSocial.length === 0 ? (
-                <div className="empty-state"><div className="empty-icon">📊</div>
+                <div className="empty-state"><div className="empty-icon"><IconChartBar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
                   <p>Sin ingresos para {MESES[statsMes]} {statsAnio}</p></div>
               ) : (
                 <div className="card">
-                  <div className="card-title">Por obra social — {MESES[statsMes]} {statsAnio}</div>
+                  <div className="card-title">Por obra social, {MESES[statsMes]} {statsAnio}</div>
                   <div style={{ display:'flex', flexDirection:'column', gap:'.6rem', marginTop:'.5rem' }}>
                     {porObraSocial.map(o => (
                       <div key={o.os}>

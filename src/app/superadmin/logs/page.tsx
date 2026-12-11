@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { IconClipboardList, IconDownload, IconNotes, IconUser, IconWorld, IconChevronDown, IconCreditCard, IconBan, IconSettings, IconSpeakerphone, IconLock } from '@tabler/icons-react';
 
 interface LogEntry {
   id: string; accion: string; tipo: string; tenantId: string; empresa: string;
@@ -19,11 +20,11 @@ const TIPO_BADGE: Record<string,string> = {
   comunicacion:'badge-blue', login:'badge-gray', otro:'badge-gray',
 };
 
-const TIPO_ICONO: Record<string,string> = {
-  PAGO:'💳', SUSPENDER:'⛔', REACTIVAR:'✅', FEATURES:'⚙️',
-  ACTIVAR_USUARIO:'✅', SUSPENDER_USUARIO:'⛔',
-  pago:'💳', suspension:'⛔', reactivacion:'✅', feature_update:'⚙️',
-  estado_usuario:'👤', comunicacion:'📢', login:'🔐', otro:'📝',
+const TIPO_ICONO: Record<string,React.ReactNode> = {
+  PAGO:<IconCreditCard size={18} stroke={1.8} aria-hidden="true" className="ico" />, SUSPENDER:<IconBan size={18} stroke={1.8} aria-hidden="true" className="ico" />, REACTIVAR:'', FEATURES:<IconSettings size={18} stroke={1.8} aria-hidden="true" className="ico" />,
+  ACTIVAR_USUARIO:'', SUSPENDER_USUARIO:<IconBan size={18} stroke={1.8} aria-hidden="true" className="ico" />,
+  pago:<IconCreditCard size={18} stroke={1.8} aria-hidden="true" className="ico" />, suspension:<IconBan size={18} stroke={1.8} aria-hidden="true" className="ico" />, reactivacion:'', feature_update:<IconSettings size={18} stroke={1.8} aria-hidden="true" className="ico" />,
+  estado_usuario:<IconUser size={18} stroke={1.8} aria-hidden="true" className="ico" />, comunicacion:<IconSpeakerphone size={18} stroke={1.8} aria-hidden="true" className="ico" />, login:<IconLock size={18} stroke={1.8} aria-hidden="true" className="ico" />, otro:<IconNotes size={18} stroke={1.8} aria-hidden="true" className="ico" />,
 };
 
 export default function LogsPage() {
@@ -84,11 +85,11 @@ export default function LogsPage() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.25rem' }}>
         <div>
-          <div className="section-title">📋 Logs de auditoría</div>
+          <div className="section-title"><IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Logs de auditoría</div>
           <div className="section-sub">{logs.length} registro{logs.length !== 1 ? 's' : ''}</div>
         </div>
         <button className="btn btn-secondary" style={{ fontSize:'.8rem' }} onClick={exportarCsv} disabled={logs.length === 0}>
-          ⬇ Exportar CSV
+          <IconDownload size={16} stroke={1.8} aria-hidden="true" className="ico" /> Exportar CSV
         </button>
       </div>
 
@@ -100,7 +101,7 @@ export default function LogsPage() {
         <select className="select" value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
           <option value="">Todos los tipos</option>
           {tiposUnicos.map(t => (
-            <option key={t} value={t}>{TIPO_ICONO[t]||'📝'} {t}</option>
+            <option key={t} value={t}>{t}</option>
           ))}
         </select>
         <input type="date" className="input" style={{ maxWidth:160 }} value={filtroFecha}
@@ -116,7 +117,7 @@ export default function LogsPage() {
           <span className="spinner" /> Cargando logs…
         </div>
       ) : logs.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">📋</div><p>Sin logs</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconClipboardList size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin logs</p></div>
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:'.4rem' }}>
           {logs.map(l => {
@@ -132,7 +133,7 @@ export default function LogsPage() {
               <div key={l.id} className="card" style={{ padding:'.7rem 1rem', cursor: hasDatos ? 'pointer' : 'default' }}
                 onClick={() => hasDatos && setExpandId(isOpen ? null : l.id)}>
                 <div style={{ display:'flex', alignItems:'flex-start', gap:'.75rem' }}>
-                  <span style={{ fontSize:'1.1rem', lineHeight:1, marginTop:'.1rem' }}>{TIPO_ICONO[tipo]||'📝'}</span>
+                  <span style={{ fontSize:'1.1rem', lineHeight:1, marginTop:'.1rem' }}>{TIPO_ICONO[tipo]||<><IconNotes size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}</span>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'.45rem', flexWrap:'wrap', marginBottom:'.25rem' }}>
                       <span className={`badge ${TIPO_BADGE[tipo]||'badge-gray'}`} style={{ fontSize:'.7rem' }}>
@@ -146,14 +147,14 @@ export default function LogsPage() {
                       <p style={{ fontSize:'.82rem', color:'var(--text2)', margin:0, marginBottom:'.2rem' }}>{desc}</p>
                     )}
                     <div style={{ display:'flex', gap:'.75rem', fontSize:'.72rem', color:'var(--text3)', flexWrap:'wrap' }}>
-                      {l.email && <span>👤 {l.email}</span>}
-                      {l.ip && <span>🌐 {l.ip}</span>}
+                      {l.email && <span><IconUser size={20} stroke={1.8} aria-hidden="true" className="ico" /> {l.email}</span>}
+                      {l.ip && <span><IconWorld size={20} stroke={1.8} aria-hidden="true" className="ico" /> {l.ip}</span>}
                     </div>
                   </div>
                   <div style={{ fontSize:'.73rem', color:'var(--text3)', whiteSpace:'nowrap', textAlign:'right' }}>
-                    <div>{fecha ? new Date(fecha).toLocaleDateString('es-AR') : '—'}</div>
+                    <div>{fecha ? new Date(fecha).toLocaleDateString('es-AR') : '-'}</div>
                     <div>{fecha ? new Date(fecha).toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit' }) : ''}</div>
-                    {hasDatos && <div style={{ color:'var(--blue)', marginTop:'.15rem' }}>{isOpen ? '▲' : '▼'} datos</div>}
+                    {hasDatos && <div style={{ color:'var(--blue)', marginTop:'.15rem' }}>{isOpen ? '▲' : <><IconChevronDown size={16} stroke={1.8} aria-hidden="true" className="ico" /></>} datos</div>}
                   </div>
                 </div>
                 {isOpen && hasDatos && (

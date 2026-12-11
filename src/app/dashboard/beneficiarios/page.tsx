@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import ObraSocialSelect from '@/components/ObraSocialSelect';
 import { limpiarPayloadBeneficiario, mensajeGuardado } from '@/lib/beneficiarioForm';
+import { IconLifebuoy, IconUser, IconClipboardList, IconAlertTriangle, IconDownload, IconMapPin, IconClock, IconCar, IconPencil } from '@tabler/icons-react';
 
 type TabReg = 'alta' | 'baja' | 'ver' | 'fs';
 
@@ -185,10 +186,10 @@ export default function BeneficiariosPage() {
       const payload = armarPayload(form);
       if (form.id) {
         await api.put(`/api/beneficiarios/${form.id}`, payload);
-        setMsgAlta({ text: '✅ Beneficiario actualizado.', ok: true });
+        setMsgAlta({ text: 'Beneficiario actualizado.', ok: true });
       } else {
         await api.post('/api/beneficiarios', payload);
-        setMsgAlta({ text: '✅ Alta guardada.', ok: true });
+        setMsgAlta({ text: 'Alta guardada.', ok: true });
         setForm(EMPTY_FORM);
       }
       cargar();
@@ -219,7 +220,7 @@ export default function BeneficiariosPage() {
         nombre: fullName(confirmBaja),
         observaciones: bajaNota || 'Baja manual desde sistema',
       });
-      setMsgBaja({ text: `✅ ${fullName(confirmBaja)} dado de baja correctamente.`, ok: true });
+      setMsgBaja({ text: `${fullName(confirmBaja)} dado de baja correctamente.`, ok: true });
       setConfirmBaja(null); setBajaNota('');
       setBajaResult(r => r.filter(b => b.id !== confirmBaja.id));
       cargar();
@@ -255,7 +256,7 @@ export default function BeneficiariosPage() {
     try {
       const payload = armarPayload(form);
       await api.put(`/api/beneficiarios/${editando.id}`, payload);
-      setMsgEdit({ text: '✅ Actualizado.', ok: true });
+      setMsgEdit({ text: 'Actualizado.', ok: true });
       setEditando(null); setForm(EMPTY_FORM); cargar();
     } catch (err: unknown) {
       setMsgEdit({ text: mensajeGuardado(err, 'actualizar'), ok: false });
@@ -266,7 +267,7 @@ export default function BeneficiariosPage() {
   /* ─── Shared: inline form ─── */
   const renderBenefForm = (isEdit?: boolean) => (
     <div className="card">
-      <div className="card-title">{isEdit ? `✏️ Editando: ${fullName(editando!)}` : 'Datos del beneficiario'}</div>
+      <div className="card-title">{isEdit ? `Editando: ${fullName(editando!)}` : 'Datos del beneficiario'}</div>
       <div className="form-grid">
         <div className="form-grid form-grid-2">
           <div><label style={L}>Apellido *</label>
@@ -312,7 +313,7 @@ export default function BeneficiariosPage() {
         {/* Datos de emergencia */}
         <div style={{ borderTop:'1px solid var(--border)', margin:'4px 0 4px', paddingTop:12 }}>
           <div style={{ fontSize:'.75rem', fontWeight:700, color:'var(--text2)', marginBottom:8,
-            textTransform:'uppercase', letterSpacing:'.06em' }}>🆘 Datos de emergencia</div>
+            textTransform:'uppercase', letterSpacing:'.06em' }}><IconLifebuoy size={16} stroke={1.8} aria-hidden="true" className="ico" /> Datos de emergencia</div>
           <div className="form-grid form-grid-2">
             <div><label style={L}>Condición especial</label>
               <input className="input" placeholder="Silla de ruedas, epilepsia…" value={form.condicion} onChange={setF('condicion')} /></div>
@@ -332,8 +333,7 @@ export default function BeneficiariosPage() {
       </div>
 
       {(isEdit ? msgEdit : msgAlta) && (
-        <p style={{ fontSize:'.82rem', marginTop:'.75rem',
-          color: (isEdit ? msgEdit : msgAlta)?.ok ? 'var(--green)' : 'var(--red)' }}>
+        <p className={`alert ${(isEdit ? msgEdit : msgAlta)?.ok ? 'alert-success' : 'alert-error'}`} role={(isEdit ? msgEdit : msgAlta)?.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>
           {(isEdit ? msgEdit : msgAlta)?.text}
         </p>
       )}
@@ -364,7 +364,7 @@ export default function BeneficiariosPage() {
       {/* Header */}
       <div className="section-header">
         <div>
-          <div className="section-icon blue">👤</div>
+          <div className="section-icon blue"><IconUser size={20} stroke={1.8} aria-hidden="true" className="ico" /></div>
         </div>
         <div style={{ flex:1 }}>
           <div className="section-title">Beneficiarios</div>
@@ -388,7 +388,7 @@ export default function BeneficiariosPage() {
         </button>
         <button className={`tab-inner${tab==='fs'?' active':''}`}
           onClick={() => setTab('fs')}>
-          📋 Base de datos
+          <IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Base de datos
         </button>
       </div>
 
@@ -397,7 +397,7 @@ export default function BeneficiariosPage() {
         <div style={{ background: 'var(--red-dim)', border: '1px solid rgba(239,68,68,.3)',
           borderRadius: 'var(--radius)', padding: '.65rem .85rem', fontSize: '.82rem',
           color: 'var(--red)', marginBottom: '1rem' }}>
-          ⚠️ {errLoad}
+          <IconAlertTriangle size={20} stroke={1.8} aria-hidden="true" className="ico" /> {errLoad}
         </div>
       )}
 
@@ -428,10 +428,7 @@ export default function BeneficiariosPage() {
           </div>
 
           {msgBaja && (
-            <div style={{ background: msgBaja.ok ? 'var(--green-dim)' : 'var(--red-dim)',
-              border: `1px solid ${msgBaja.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`,
-              borderRadius:'var(--radius)', padding:'.65rem .85rem', fontSize:'.82rem',
-              color: msgBaja.ok ? 'var(--green)' : 'var(--red)', margin:'.75rem 0' }}>
+            <div className={`alert ${msgBaja.ok ? 'alert-success' : 'alert-error'}`} role={msgBaja.ok ? 'status' : 'alert'} style={{ background: msgBaja.ok ? 'var(--green-dim)' : 'var(--red-dim)', border: `1px solid ${msgBaja.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`, borderRadius:'var(--radius)', padding:'.65rem .85rem', fontSize:'.82rem', margin:'.75rem 0' }}>
               {msgBaja.text}
             </div>
           )}
@@ -442,7 +439,7 @@ export default function BeneficiariosPage() {
                 <div className="result-body">
                   <div className="result-name">{fullName(b)}</div>
                   <div className="result-meta">
-                    <span>DNI: <b>{b.dni || '—'}</b></span>
+                    <span>DNI: <b>{b.dni || '-'}</b></span>
                     {b.nroAfiliado && <span>Afil: <b>{b.nroAfiliado}</b></span>}
                     {b.obraSocial  && <span>{b.obraSocial}</span>}
                   </div>
@@ -458,7 +455,7 @@ export default function BeneficiariosPage() {
                   ) : (
                     <button className="btn btn-secondary btn-sm"
                       onClick={() => setConfirmBaja(b)}>
-                      ⬇ Dar de baja
+                      <IconDownload size={16} stroke={1.8} aria-hidden="true" className="ico" /> Dar de baja
                     </button>
                   )}
                 </div>
@@ -498,7 +495,7 @@ export default function BeneficiariosPage() {
             </div>
           ) : filtrados.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">👤</div>
+              <div className="empty-icon"><IconUser size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
               <p>{busqueda || filtroBarrio ? 'Sin resultados para esa búsqueda' : 'Sin beneficiarios'}</p>
             </div>
           ) : (
@@ -512,16 +509,16 @@ export default function BeneficiariosPage() {
                         {b.dni        && <span>DNI: <b>{b.dni}</b></span>}
                         {b.nroAfiliado&& <span>Afil: <b>{b.nroAfiliado}</b></span>}
                         {b.obraSocial && <span>{b.obraSocial}</span>}
-                        {b.localidad  && <span>📍 {b.localidad}</span>}
+                        {b.localidad  && <span><IconMapPin size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.localidad}</span>}
                         {b.barrio     && <span>{b.barrio}{b.zona ? ` · ${b.zona}` : ''}</span>}
-                        {b.horarioTurno && <span>🕐 {b.horarioTurno}</span>}
+                        {b.horarioTurno && <span><IconClock size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.horarioTurno}</span>}
                         {b.condicion  && <span className="badge badge-blue" style={{ fontSize:'.68rem' }}>{b.condicion}</span>}
-                        {b.chofer     && <span>🚗 {b.chofer}</span>}
+                        {b.chofer     && <span><IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.chofer}</span>}
                       </div>
                     </div>
                     <div className="result-actions">
                       <button className="btn btn-secondary btn-sm" onClick={() => abrirEdicion(b)}>
-                        ✏ Editar
+                        <IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" /> Editar
                       </button>
                     </div>
                   </div>
@@ -566,7 +563,7 @@ export default function BeneficiariosPage() {
               <span className="spinner"/> Cargando…
             </div>
           ) : filtrados.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">📋</div><p>Sin registros</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconClipboardList size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin registros</p></div>
           ) : (
             <div style={{ overflowX:'auto' }}>
               <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'.82rem' }}>
@@ -591,7 +588,7 @@ export default function BeneficiariosPage() {
                       <td style={{ padding:'7px 10px' }}>{b.chofer}</td>
                       <td style={{ padding:'7px 10px' }}>
                         <button className="btn btn-secondary btn-sm"
-                          onClick={ev => { ev.stopPropagation(); abrirEdicion(b); }}>✏</button>
+                          onClick={ev => { ev.stopPropagation(); abrirEdicion(b); }}><IconPencil size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                       </td>
                     </tr>
                   ))}

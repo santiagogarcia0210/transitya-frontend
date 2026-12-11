@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import api from '@/lib/api';
 import { invalidateEmpresaTipoCache } from '@/hooks/useEmpresaTipo';
+import { IconBuilding } from '@tabler/icons-react';
 
 const TIPOS = [
   { value: 'transporte_especial', label: 'Transporte Especial' },
@@ -60,7 +61,7 @@ export default function MiEmpresaModal({ onClose }: Props) {
     try {
       await api.put('/api/empresa/config', { nombre: nombre.trim(), tipo, logo });
       invalidateEmpresaTipoCache();
-      setMsg({ text: '✅ Configuración guardada. Recargá para ver cambios.', ok: true });
+      setMsg({ text: 'Configuración guardada. Recargá para ver cambios.', ok: true });
       setTimeout(() => { window.location.reload(); }, 1200);
     } catch (err: unknown) {
       console.error('[MiEmpresaModal] guardar:', err);
@@ -83,7 +84,7 @@ export default function MiEmpresaModal({ onClose }: Props) {
     >
       <div className="card" style={{ width: '100%', maxWidth: 480, padding: '1.5rem' }}>
         <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.25rem' }}>
-          🏢 Mi empresa
+          <IconBuilding size={16} stroke={1.8} aria-hidden="true" className="ico" /> Mi empresa
         </h3>
 
         {loading ? (
@@ -139,7 +140,7 @@ export default function MiEmpresaModal({ onClose }: Props) {
                     background: 'var(--bg4)', border: '2px dashed var(--border)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '1.5rem' }}>
-                    🏢
+                    <IconBuilding size={20} stroke={1.8} aria-hidden="true" className="ico" />
                   </div>
                 )}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
@@ -160,8 +161,7 @@ export default function MiEmpresaModal({ onClose }: Props) {
             </div>
 
             {msg && (
-              <p style={{ fontSize: '.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)',
-                marginBottom: '.75rem' }}>
+              <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginBottom: '.75rem' }}>
                 {msg.text}
               </p>
             )}

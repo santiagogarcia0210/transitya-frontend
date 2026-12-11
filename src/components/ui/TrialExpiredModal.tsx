@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import api from '@/lib/api';
+import { IconAlarm } from '@tabler/icons-react';
 
 interface Props {
   onClose: () => void;
@@ -53,7 +54,7 @@ export default function TrialExpiredModal({ onClose }: Props) {
       }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '.5rem' }}>⏰</div>
+          <div style={{ fontSize: '2.5rem', marginBottom: '.5rem' }}><IconAlarm size={20} stroke={1.8} aria-hidden="true" className="ico" /></div>
           <h2 style={{ margin: '0 0 .5rem', color: 'var(--text)', fontSize: '1.25rem', fontWeight: 700 }}>
             Tu período de prueba venció
           </h2>
@@ -64,8 +65,8 @@ export default function TrialExpiredModal({ onClose }: Props) {
 
         {/* Plan info */}
         <div style={{
-          background: 'rgba(108,95,255,.1)',
-          border: '1px solid rgba(108,95,255,.25)',
+          background: 'var(--bg3)',
+          border: '1px solid var(--border)',
           borderRadius: '10px',
           padding: '1rem',
           marginBottom: '1.25rem',
@@ -75,7 +76,7 @@ export default function TrialExpiredModal({ onClose }: Props) {
             <div style={{ fontSize: '.75rem', color: 'var(--text3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>Plan Pro</div>
             <div style={{ fontSize: '.85rem', color: 'var(--text)', marginTop: '.2rem' }}>Gestión completa + geolocalización</div>
           </div>
-          <div style={{ fontWeight: 700, fontSize: '1.15rem', color: '#a78bfa' }}>$89.000/mes</div>
+          <div style={{ fontWeight: 700, fontSize: '1.15rem', color: '#2563C9' }}>$89.000/mes</div>
         </div>
 
         {/* MP button */}
@@ -84,7 +85,7 @@ export default function TrialExpiredModal({ onClose }: Props) {
           disabled={loadingMp}
           style={{
             width: '100%',
-            background: loadingMp ? 'rgba(0,174,243,.5)' : '#00aeef',
+            background: loadingMp ? 'rgba(37,99,201,.5)' : '#2563C9',
             color: '#fff',
             border: 'none',
             borderRadius: '10px',
@@ -137,7 +138,7 @@ export default function TrialExpiredModal({ onClose }: Props) {
             </button>
           </div>
           <p style={{ margin: '.5rem 0 0', fontSize: '.78rem', color: 'var(--text3)', lineHeight: 1.4 }}>
-            Enviá el comprobante a <a href="mailto:info@transitya.com" style={{ color: '#a78bfa' }}>info@transitya.com</a> y activamos tu cuenta en el día.
+            Enviá el comprobante a <a href="mailto:info@transitya.com" style={{ color: '#2563C9' }}>info@transitya.com</a> y activamos tu cuenta en el día.
           </p>
         </div>
 

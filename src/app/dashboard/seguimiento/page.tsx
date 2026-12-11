@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconSearch, IconLink, IconClipboardList } from '@tabler/icons-react';
 
 interface Envio {
   id: string; nroEnvio: string; clienteNombre: string; estado: string; fecha: string;
@@ -58,7 +59,7 @@ export default function SeguimientoPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🔍 Seguimiento de Envíos</h2>
+          <h2 className="section-title"><IconSearch size={16} stroke={1.8} aria-hidden="true" className="ico" /> Seguimiento de Envíos</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             Links públicos de rastreo por número de seguimiento
           </p>
@@ -76,7 +77,7 @@ export default function SeguimientoPage() {
           <span className="spinner" /> Cargando envíos…
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">🔍</div><p>Sin envíos con número de seguimiento</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconSearch size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin envíos con número de seguimiento</p></div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
           {filtrados.filter(e => e.nroEnvio).map(e => (
@@ -97,12 +98,12 @@ export default function SeguimientoPage() {
                   target="_blank" rel="noopener noreferrer"
                   className="btn btn-secondary"
                   style={{ fontSize: '.75rem', padding: '.3rem .6rem', textDecoration: 'none' }}>
-                  🔗 Ver
+                  <IconLink size={16} stroke={1.8} aria-hidden="true" className="ico" /> Ver
                 </a>
                 <button className="btn btn-secondary" style={{ fontSize: '.75rem', padding: '.3rem .6rem' }}
                   onClick={() => copiarLink(e.nroEnvio)}
                   title="Copiar link">
-                  📋 Copiar
+                  <IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Copiar
                 </button>
               </div>
             </div>
@@ -112,7 +113,7 @@ export default function SeguimientoPage() {
 
       <div className="card" style={{ marginTop: '1.5rem', padding: '1rem 1.25rem', background: 'var(--bg3)' }}>
         <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginBottom: '.4rem', fontWeight: 600 }}>
-          🔗 Link de seguimiento público
+          <IconLink size={16} stroke={1.8} aria-hidden="true" className="ico" /> Link de seguimiento público
         </p>
         <p style={{ fontSize: '.78rem', color: 'var(--text3)' }}>
           Los clientes pueden rastrear su envío en:{' '}

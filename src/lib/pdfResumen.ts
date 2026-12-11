@@ -154,7 +154,7 @@ function addFooters(doc:jsPDF, W:number, empresa:string): void {
     doc.setFontSize(7);
     doc.setFont('helvetica','normal');
     tColor(doc, GRAY_FT);
-    doc.text(`Generado el ${now} — ${empresa}`, 14, H - 4);
+    doc.text(`Generado el ${now}, ${empresa}`, 14, H - 4);
     doc.text(`Pag. ${p} / ${totalPags}`, W - 14, H - 4, {align:'right'});
   }
 }
@@ -186,7 +186,7 @@ export function exportarResumenPDF(chofer:ChoferR, fechaISO:string, empresa = 'T
       startY: y, margin: {left:14, right:14},
       head: [['Categoria','Proveedor','Concepto','Tipo','Monto']],
       body: chofer.egresos.map(e => [
-        e.categoria||'—', e.proveedor||'—', e.concepto||'—', e.tipoComprobante||'—', $ar(e.monto),
+        e.categoria||'-', e.proveedor||'-', e.concepto||'-', e.tipoComprobante||'-', $ar(e.monto),
       ]),
       foot: [[
         {content:'TOTAL', colSpan:4, styles:{halign:'right' as const, fontStyle:'bold' as const, fillColor:GRAY_TOT, textColor:GRAY_LB}},
@@ -209,9 +209,9 @@ export function exportarResumenPDF(chofer:ChoferR, fechaISO:string, empresa = 'T
       startY: y, margin: {left:14, right:14},
       head: [['Nro Remito','Razon Social','Litros','Tipo','Monto']],
       body: chofer.remitos.map(r => [
-        r.nroRemito||'—', r.razonSocial||'—',
-        r.combustible>0 ? `${r.combustible} L` : '—',
-        r.tipoCombustible||'—', $ar(r.monto),
+        r.nroRemito||'-', r.razonSocial||'-',
+        r.combustible>0 ? `${r.combustible} L` : '-',
+        r.tipoCombustible||'-', $ar(r.monto),
       ]),
       foot: [[
         {content:`${totalL.toLocaleString('es-AR')} L total`, colSpan:2, styles:{halign:'left' as const, fillColor:GRAY_TOT, textColor:GRAY_LB}},
@@ -245,7 +245,7 @@ export function exportarResumenPDF(chofer:ChoferR, fechaISO:string, empresa = 'T
     autoTable(doc, {
       startY: y, margin: {left:14, right:14},
       head: [['#','Nombre','Domicilio']],
-      body: chofer.chicos.map((b,i) => [String(i+1), b.nombre, b.domicilio||'—']),
+      body: chofer.chicos.map((b,i) => [String(i+1), b.nombre, b.domicilio||'-']),
       styles: tStyles(), headStyles: hStyles(), alternateRowStyles: {fillColor:GRAY_BG},
       columnStyles: {0:{cellWidth:10, halign:'center' as const}},
     });
@@ -282,7 +282,7 @@ export function exportarResumenMensualPDF(chofer:ChoferR, mesISO:string, empresa
       startY: y, margin: {left:14, right:14},
       head: [['Fecha','Categoria','Proveedor','Concepto','Tipo','Monto']],
       body: chofer.egresos.map(e => [
-        e.fecha||'—', e.categoria||'—', e.proveedor||'—', e.concepto||'—', e.tipoComprobante||'—', $ar(e.monto),
+        e.fecha||'-', e.categoria||'-', e.proveedor||'-', e.concepto||'-', e.tipoComprobante||'-', $ar(e.monto),
       ]),
       foot: [[
         {content:'TOTAL', colSpan:5, styles:{halign:'right' as const, fontStyle:'bold' as const, fillColor:GRAY_TOT, textColor:GRAY_LB}},
@@ -305,9 +305,9 @@ export function exportarResumenMensualPDF(chofer:ChoferR, mesISO:string, empresa
       startY: y, margin: {left:14, right:14},
       head: [['Fecha','Nro Remito','Razon Social','Litros','Tipo','Monto']],
       body: chofer.remitos.map(r => [
-        r.fecha||'—', r.nroRemito||'—', r.razonSocial||'—',
-        r.combustible>0 ? `${r.combustible} L` : '—',
-        r.tipoCombustible||'—', $ar(r.monto),
+        r.fecha||'-', r.nroRemito||'-', r.razonSocial||'-',
+        r.combustible>0 ? `${r.combustible} L` : '-',
+        r.tipoCombustible||'-', $ar(r.monto),
       ]),
       foot: [[
         {content:`${totalL.toLocaleString('es-AR')} L total`, colSpan:3, styles:{halign:'left' as const, fillColor:GRAY_TOT, textColor:GRAY_LB}},
@@ -343,7 +343,7 @@ export function exportarResumenMensualPDF(chofer:ChoferR, mesISO:string, empresa
       startY: y, margin: {left:14, right:14},
       head: [['#','Nombre','Domicilio','Días']],
       body: chofer.chicos.map((b,i) => [
-        String(i+1), b.nombre, b.domicilio||'—', String(b.diasTransportado||1),
+        String(i+1), b.nombre, b.domicilio||'-', String(b.diasTransportado||1),
       ]),
       styles: tStyles(), headStyles: hStyles(), alternateRowStyles: {fillColor:GRAY_BG},
       columnStyles: {
@@ -390,8 +390,8 @@ export function exportarEgresosMensualPDF(
       margin: { left:14, right:14 },
       head: [['Fecha','Chofer','Categoría','Proveedor','Concepto','Monto']],
       body: egresos.map(e => [
-        e.fecha||'—', e.chofer||'—', e.categoria||'—',
-        e.proveedor||'—', e.concepto||'—', $ar(e.monto),
+        e.fecha||'-', e.chofer||'-', e.categoria||'-',
+        e.proveedor||'-', e.concepto||'-', $ar(e.monto),
       ]),
       foot: [[
         { content:'TOTAL', colSpan:5,

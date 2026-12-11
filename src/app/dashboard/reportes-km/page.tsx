@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { exportarResumenPDF, exportarResumenMensualPDF } from '@/lib/pdfResumen';
+import { IconRoad, IconTrash, IconPencil, IconRobot, IconAlertTriangle, IconChartBar, IconCalendar, IconCar, IconFileText, IconCreditCard, IconGasStation, IconNotes, IconUsers } from '@tabler/icons-react';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -291,16 +292,16 @@ export default function ReportesKMPage() {
   return (
     <div style={{paddingBottom:'2rem'}}>
       <div className="section-header" style={{marginBottom:'1rem'}}>
-        <h2 className="section-title">🛣️ Reportes KM</h2>
+        <h2 className="section-title"><IconRoad size={16} stroke={1.8} aria-hidden="true" className="ico" /> Reportes KM</h2>
       </div>
 
       {/* Tabs */}
       <div style={{display:'flex',gap:'.35rem',flexWrap:'wrap',marginBottom:'1.25rem',borderBottom:'1px solid var(--border)',paddingBottom:'.75rem'}}>
         {([
-          {key:'carga'   as Tab,label:'📝 Carga diaria'},
-          {key:'resumen' as Tab,label:'📊 Resumen diario'},
-          {key:'mensual' as Tab,label:'📅 Reporte mensual'},
-        ] as {key:Tab;label:string}[]).map(t=>(
+          {key:'carga'   as Tab,label:<><IconNotes size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Carga diaria"}</>},
+          {key:'resumen' as Tab,label:<><IconChartBar size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Resumen diario"}</>},
+          {key:'mensual' as Tab,label:<><IconCalendar size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Reporte mensual"}</>},
+        ] as {key:Tab;label:React.ReactNode}[]).map(t=>(
           <button key={t.key} className={tab===t.key?'btn btn-primary':'btn btn-secondary'}
             style={{fontSize:'.82rem'}} onClick={()=>setTab(t.key)}>{t.label}</button>
         ))}
@@ -337,7 +338,7 @@ export default function ReportesKMPage() {
           {loading?(
             <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
           ):filtrados.length===0?(
-            <div className="empty-state"><div className="empty-icon">🛣️</div><p>Sin reportes</p></div>
+            <div className="empty-state"><div className="empty-icon"><IconRoad size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin reportes</p></div>
           ):(
             <>
               {Object.entries(porMes).sort((a,b)=>b[0].localeCompare(a[0])).map(([mes,items])=>(
@@ -377,7 +378,7 @@ export default function ReportesKMPage() {
                           </div>
                         ):(
                           <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                            onClick={ev=>{ev.stopPropagation();setConfirmDel(r.id);}}>🗑</button>
+                            onClick={ev=>{ev.stopPropagation();setConfirmDel(r.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                         )}
                       </div>
                     ))}
@@ -393,7 +394,7 @@ export default function ReportesKMPage() {
               onClick={e=>{if(e.target===e.currentTarget)cerrar();}}>
               <div className="card" style={{width:'100%',maxWidth:'520px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
                 <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-                  {form.id?'✏️ Editar reporte':'+ Nuevo reporte KM'}
+                  {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar reporte"}</>:'+ Nuevo reporte KM'}
                 </h3>
                 <div className="form-grid">
                   <div className="form-grid form-grid-2">
@@ -419,7 +420,7 @@ export default function ReportesKMPage() {
                         <input ref={fileInicioRef} type="file" accept="image/*" style={{display:'none'}} onChange={onFotoChange('inicio')}/>
                         <button type="button" className="btn btn-secondary" style={{fontSize:'.7rem',padding:'.3rem .5rem',flexShrink:0}}
                           onClick={()=>escanearOdometro('inicio')} disabled={scanningI} title="Foto + IA">
-                          {scanningI?<span className="spinner" style={{width:10,height:10}}/>:'🤖'}
+                          {scanningI?<span className="spinner" style={{width:10,height:10}}/>:<><IconRobot size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}
                         </button>
                       </div>
                       {prevIni&&<img src={prevIni} alt="foto inicio" style={{marginTop:'.35rem',maxHeight:60,maxWidth:'100%',borderRadius:'var(--radius)',objectFit:'contain'}}/>}
@@ -431,7 +432,7 @@ export default function ReportesKMPage() {
                         <input ref={fileFinRef} type="file" accept="image/*" style={{display:'none'}} onChange={onFotoChange('fin')}/>
                         <button type="button" className="btn btn-secondary" style={{fontSize:'.7rem',padding:'.3rem .5rem',flexShrink:0}}
                           onClick={()=>escanearOdometro('fin')} disabled={scanningF} title="Foto + IA">
-                          {scanningF?<span className="spinner" style={{width:10,height:10}}/>:'🤖'}
+                          {scanningF?<span className="spinner" style={{width:10,height:10}}/>:<><IconRobot size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}
                         </button>
                       </div>
                       {prevFin&&<img src={prevFin} alt="foto fin" style={{marginTop:'.35rem',maxHeight:60,maxWidth:'100%',borderRadius:'var(--radius)',objectFit:'contain'}}/>}
@@ -445,7 +446,7 @@ export default function ReportesKMPage() {
                   </div>
                   <div><label style={L}>Observaciones</label><input className="input" placeholder="Opcional…" value={form.observaciones} onChange={setF('observaciones')}/></div>
                 </div>
-                {msg&&<p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+                {msg&&<p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
                 <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
                   <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
                   <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>
@@ -480,13 +481,13 @@ export default function ReportesKMPage() {
 
           {!loadingR&&resumenErr&&(
             <div className="card" style={{borderColor:'var(--red-dim)',background:'var(--red-dim)',color:'var(--red)',padding:'1rem'}}>
-              ⚠️ {resumenErr}
+              <IconAlertTriangle size={20} stroke={1.8} aria-hidden="true" className="ico" /> {resumenErr}
             </div>
           )}
 
           {!loadingR&&!resumenErr&&resumenData.length===0&&(
             <div className="empty-state">
-              <div className="empty-icon">📊</div>
+              <div className="empty-icon"><IconChartBar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
               <p>Sin actividad registrada para esta fecha</p>
               <p style={{fontSize:'.8rem',color:'var(--text3)',marginTop:'.5rem'}}>Probá con otra fecha o verificá que haya egresos, remitos o reportes KM cargados.</p>
             </div>
@@ -502,7 +503,7 @@ export default function ReportesKMPage() {
                     value={choferSelIdx}
                     onChange={e=>setChoferSelIdx(Number(e.target.value))}>
                     {resumenData.map((c,i)=>(
-                      <option key={c.email} value={i}>{c.nombre}{c.vehiculo?` — ${c.vehiculo}`:''}</option>
+                      <option key={c.email} value={i}>{c.nombre}{c.vehiculo?`, ${c.vehiculo}`:''}</option>
                     ))}
                   </select>
                 </div>
@@ -537,7 +538,7 @@ export default function ReportesKMPage() {
           )}
           {!loadingM&&!mensualErr&&mensualData.length===0&&(
             <div className="empty-state">
-              <div className="empty-icon">📅</div>
+              <div className="empty-icon"><IconCalendar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
               <p>Sin datos para {mesLabel(mensualMes)}</p>
             </div>
           )}
@@ -550,7 +551,7 @@ export default function ReportesKMPage() {
                     value={mensualChoferIdx}
                     onChange={e=>setMensualChoferIdx(Number(e.target.value))}>
                     {mensualData.map((c,i)=>(
-                      <option key={c.email} value={i}>{c.nombre}{c.vehiculo?` — ${c.vehiculo}`:''}</option>
+                      <option key={c.email} value={i}>{c.nombre}{c.vehiculo?`, ${c.vehiculo}`:''}</option>
                     ))}
                   </select>
                 </div>
@@ -592,7 +593,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
           <div>
             <p style={{fontWeight:700,fontSize:'1.05rem',color:'var(--text)'}}>{chofer.nombre}</p>
             {chofer.vehiculo&&(
-              <p style={{fontSize:'.83rem',color:'var(--text3)',marginTop:'.2rem'}}>🚗 {chofer.vehiculo}</p>
+              <p style={{fontSize:'.83rem',color:'var(--text3)',marginTop:'.2rem'}}><IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {chofer.vehiculo}</p>
             )}
           </div>
           <div style={{display:'flex',gap:'1.5rem',flexWrap:'wrap'}}>
@@ -621,7 +622,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
             <button className="btn btn-secondary" onClick={handleExport} disabled={exportando}
               style={{fontSize:'.78rem',padding:'.4rem .8rem',alignSelf:'center',flexShrink:0}}
               title="Exportar PDF de este chofer">
-              {exportando?<><span className="spinner" style={{width:11,height:11}}/>Generando…</>:'📄 Exportar PDF'}
+              {exportando?<><span className="spinner" style={{width:11,height:11}}/>Generando…</>:<><IconFileText size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Exportar PDF"}</>}
             </button>
           </div>
         </div>
@@ -633,7 +634,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
         {/* Cuadro 1: Egresos */}
         <div className="card" style={{flex:'1',minWidth:'260px',padding:'1.25rem'}}>
           <p style={{fontSize:'.75rem',fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.85rem'}}>
-            💳 Egresos
+            <IconCreditCard size={16} stroke={1.8} aria-hidden="true" className="ico" /> Egresos
           </p>
           {chofer.egresos.length===0?(
             <p style={{fontSize:'.83rem',color:'var(--text3)',fontStyle:'italic'}}>Sin egresos registrados</p>
@@ -671,7 +672,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
         {/* Cuadro 2: Remitos */}
         <div className="card" style={{flex:'1',minWidth:'260px',padding:'1.25rem'}}>
           <p style={{fontSize:'.75rem',fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.85rem'}}>
-            ⛽ Remitos
+            <IconGasStation size={16} stroke={1.8} aria-hidden="true" className="ico" /> Remitos
           </p>
           {chofer.remitos.length===0?(
             <p style={{fontSize:'.83rem',color:'var(--text3)',fontStyle:'italic'}}>Sin remitos registrados</p>
@@ -689,7 +690,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
                         {r.razonSocial||'Sin proveedor'}
                       </p>
                       <p style={{fontSize:'.75rem',color:'var(--text3)'}}>
-                        {r.tipoCombustible||'—'}{r.combustible>0?` · ${r.combustible} L`:''}
+                        {r.tipoCombustible||'-'}{r.combustible>0?` · ${r.combustible} L`:''}
                       </p>
                     </div>
                     <p style={{fontWeight:700,color:'var(--amber)',whiteSpace:'nowrap',fontSize:'.9rem',flexShrink:0}}>{$ar(r.monto)}</p>
@@ -712,7 +713,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
       {/* Observaciones */}
       {chofer.observaciones&&(
         <div className="card" style={{marginBottom:'1rem',padding:'1rem 1.25rem',borderLeft:'3px solid var(--border2)'}}>
-          <p style={{fontSize:'.72rem',fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.4rem'}}>📝 Observaciones</p>
+          <p style={{fontSize:'.72rem',fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.4rem'}}><IconNotes size={16} stroke={1.8} aria-hidden="true" className="ico" /> Observaciones</p>
           <p style={{fontSize:'.88rem',color:'var(--text2)'}}>{chofer.observaciones}</p>
         </div>
       )}
@@ -720,7 +721,7 @@ function ChoferCard({chofer,fecha,empresa,modo='dia'}:{chofer:ChoferR;fecha:stri
       {/* Chicos / Beneficiarios */}
       <div className="card" style={{padding:'1.25rem'}}>
         <p style={{fontSize:'.75rem',fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.85rem'}}>
-          👥 {esMes?'Beneficiarios del mes':'Beneficiarios del día'}
+          <IconUsers size={20} stroke={1.8} aria-hidden="true" className="ico" /> {esMes?'Beneficiarios del mes':'Beneficiarios del día'}
           {chofer.chicos.length>0&&(
             <span style={{marginLeft:'.5rem',color:'var(--blue-bright)',fontWeight:600}}>{chofer.chicos.length}</span>
           )}

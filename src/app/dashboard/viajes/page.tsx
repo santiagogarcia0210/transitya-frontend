@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconCar, IconTrash, IconPencil } from '@tabler/icons-react';
 
 const ESTADOS = ['Reservado','Confirmado','En curso','Completado','Cancelado'] as const;
 type EstadoViaje = typeof ESTADOS[number];
@@ -41,7 +42,7 @@ function norm(v: Record<string,unknown>): Viaje {
   };
 }
 
-const fmt=(n:number)=>n>0?n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}):'—';
+const fmt=(n:number)=>n>0?n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}):'-';
 const L:React.CSSProperties={display:'block',fontSize:'.78rem',color:'var(--text3)',marginBottom:'.3rem',fontWeight:500};
 const EMPTY:FormState={id:'',fecha:'',hora:'',pasajeroId:'',choferId:'',origen:'',destino:'',distanciaKm:'',monto:'',estado:'Reservado',observaciones:''};
 
@@ -125,7 +126,7 @@ export default function ViajesPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🚕 Viajes</h2>
+          <h2 className="section-title"><IconCar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Viajes</h2>
           <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>
             {filtrados.length} viaje{filtrados.length!==1?'s':''}
             {counts['En curso']>0&&<> · <span style={{color:'var(--amber)'}}>{counts['En curso']} en curso</span></>}
@@ -155,7 +156,7 @@ export default function ViajesPage() {
       {loading?(
         <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
       ):filtrados.length===0?(
-        <div className="empty-state"><div className="empty-icon">🚕</div><p>Sin viajes</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconCar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin viajes</p></div>
       ):(
         <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
           {filtrados.map(v=>(
@@ -193,7 +194,7 @@ export default function ViajesPage() {
                 </div>
               ):(
                 <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={ev=>{ev.stopPropagation();setDelId(v.id);}}>🗑</button>
+                  onClick={ev=>{ev.stopPropagation();setDelId(v.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -205,7 +206,7 @@ export default function ViajesPage() {
           onClick={ev=>{if(ev.target===ev.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'560px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?'✏️ Editar viaje':'+ Nuevo viaje'}
+              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar viaje"}</>:'+ Nuevo viaje'}
             </h3>
             <div className="form-grid">
               <div className="form-grid form-grid-2">
@@ -216,14 +217,14 @@ export default function ViajesPage() {
                 <div>
                   <label style={L}>Pasajero</label>
                   <select className="select" value={form.pasajeroId} onChange={sf('pasajeroId')}>
-                    <option value="">— Seleccioná —</option>
+                    <option value="">Seleccioná</option>
                     {pasajeros.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
                   </select>
                 </div>
                 <div>
                   <label style={L}>Chofer</label>
                   <select className="select" value={form.choferId} onChange={sf('choferId')}>
-                    <option value="">— Seleccioná —</option>
+                    <option value="">Seleccioná</option>
                     {choferes.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
                   </select>
                 </div>
@@ -244,7 +245,7 @@ export default function ViajesPage() {
               </div>
               <div><label style={L}>Observaciones</label><textarea className="textarea" rows={2} value={form.observaciones} onChange={sf('observaciones')}/></div>
             </div>
-            {msg&&<p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg&&<p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>

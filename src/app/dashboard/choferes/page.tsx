@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
+import { IconCar, IconTrash, IconPencil } from '@tabler/icons-react';
 
 interface Chofer {
   id: string; nombre: string; usuario: string; vehiculo: string;
@@ -95,7 +96,7 @@ export default function ChoferesPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🚗 Choferes</h2>
+          <h2 className="section-title"><IconCar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Choferes</h2>
           <p style={{ fontSize: '.82rem', color: 'var(--text3)', marginTop: '.2rem' }}>
             {filtrados.length} chofer{filtrados.length !== 1 ? 'es' : ''}
           </p>
@@ -118,7 +119,7 @@ export default function ChoferesPage() {
         </div>
       ) : filtrados.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-icon">🚗</div>
+          <div className="empty-icon"><IconCar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
           <p>Sin choferes registrados</p>
         </div>
       ) : (
@@ -147,7 +148,7 @@ export default function ChoferesPage() {
                 </div>
               ) : (
                 <button className="btn btn-secondary" style={{ fontSize: '.75rem', padding: '.3rem .6rem' }}
-                  onClick={ev => { ev.stopPropagation(); setConfirmDelete(c.id); }}>🗑</button>
+                  onClick={ev => { ev.stopPropagation(); setConfirmDelete(c.id); }}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -161,7 +162,7 @@ export default function ChoferesPage() {
           onClick={e => { if (e.target === e.currentTarget) cerrarModal(); }}>
           <div className="card" style={{ width: '100%', maxWidth: '480px', maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem' }}>
             <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.25rem' }}>
-              {form.id ? '✏️ Editar chofer' : '+ Nuevo chofer'}
+              {form.id ? <><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar chofer"}</> : '+ Nuevo chofer'}
             </h3>
             <div className="form-grid">
               <div>
@@ -201,7 +202,7 @@ export default function ChoferesPage() {
               )}
             </div>
             {msg && (
-              <p style={{ fontSize: '.82rem', color: msg.ok ? 'var(--green)' : 'var(--red)', marginTop: '.75rem' }}>
+              <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem' }}>
                 {msg.text}
               </p>
             )}

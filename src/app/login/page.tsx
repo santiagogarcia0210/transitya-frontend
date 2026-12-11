@@ -4,8 +4,8 @@ import Image from 'next/image';
 import { signInWithEmailAndPassword, signInWithCustomToken } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
-import FlowFieldBackground from '@/components/ui/FlowFieldBackground';
 import PatternText from '@/components/ui/PatternText';
+import { IconEye, IconEyeOff, IconWheelchair, IconBus, IconPackage } from '@tabler/icons-react';
 import Button from '@/components/ui/Button';
 
 const BACKEND = process.env.NEXT_PUBLIC_API_URL ?? '';
@@ -13,9 +13,9 @@ const BACKEND = process.env.NEXT_PUBLIC_API_URL ?? '';
 type Vista = 'login' | 'registro';
 
 const TIPOS_EMPRESA = [
-  { value: 'transporte_especial', label: '♿ Transporte Especial' },
-  { value: 'traslado',            label: '🚌 Traslado de Pasajeros' },
-  { value: 'paqueteria',          label: '📦 Transporte de Paquetería' },
+  { value: 'transporte_especial', label: <><IconWheelchair size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Transporte Especial"}</> },
+  { value: 'traslado',            label: <><IconBus size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Traslado de Pasajeros"}</> },
+  { value: 'paqueteria',          label: <><IconPackage size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Transporte de Paquetería"}</> },
 ];
 
 export default function LoginPage() {
@@ -113,52 +113,38 @@ export default function LoginPage() {
   };
 
   const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '.78rem', color: 'var(--text3)',
-    marginBottom: '.35rem', fontWeight: 500,
+    display: 'block', fontSize: '.8rem', color: 'var(--text2)',
+    marginBottom: '.35rem', fontWeight: 600,
   };
 
   return (
-    <div style={{
-      position: 'relative',
-      minHeight: '100vh',
-      background: 'var(--bg)',
-      display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center',
-      padding: '1.5rem',
-      overflow: 'hidden',
-    }}>
-      <FlowFieldBackground intensity="full" />
-      {/* Wordmark above card */}
-      <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', marginBottom: '1.5rem' }}>
-        <PatternText fontSize="2.25rem" tag="h1">Transit·Ya</PatternText>
-        <p style={{ color: 'var(--text3)', fontSize: '.78rem', marginTop: '.4rem', letterSpacing: '.06em', textTransform: 'uppercase' }}>
-          Sistema de gestión de transporte
-        </p>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
+      {/* Banda Cobalto con el wordmark; el degradé a Nieve ocupa solo su franja inferior, sin texto */}
+      <div className="band-hero">
+        <PatternText className="pattern-text--claro" fontSize="2.25rem" tag="h1">Transit·Ya</PatternText>
+        <p className="band-hero-sub">Sistema de gestión de transporte</p>
       </div>
 
+      <div className="band-pull" style={{ flex: 1 }}>
       <div style={{
-        position: 'relative', zIndex: 1,
         width: '100%', maxWidth: '420px',
         background: 'var(--bg3)',
-        border: '1px solid var(--border)',
+        border: '1px solid var(--border2)',
         borderRadius: 'var(--radius-xl, 16px)',
         padding: vista === 'registro' ? '2rem' : '2.5rem 2rem',
-        boxShadow: '0 24px 64px rgba(0,0,0,.45), 0 0 0 1px rgba(59,130,246,.06)',
+        boxShadow: '0 1px 3px rgba(13,27,51,.08)',
         maxHeight: '90vh', overflowY: 'auto',
       }}>
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
-          <div className="login-logo-wrap">
-            <div className="login-logo-ring" aria-hidden="true" />
-            <Image
-              src="/assets/logo-circular.png"
-              alt="Transit·Ya"
-              width={96} height={96}
-              className="login-logo-img"
-              priority
-            />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="Transit·Ya"
+            width={84} height={84}
+            className="login-logo"
+            priority
+          />
         </div>
 
         {/* ══ VISTA LOGIN ══ */}
@@ -181,20 +167,18 @@ export default function LoginPage() {
                   style={{ width: '100%', paddingRight: '2.75rem' }}
                 />
                 <button type="button" onClick={() => setShowPwd(v => !v)}
-                  style={{ position: 'absolute', right: '.75rem', top: '50%', transform: 'translateY(-50%)',
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    color: 'var(--text3)', fontSize: '.85rem' }}>
-                  {showPwd ? '🙈' : '👁'}
+                  aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  style={{ position: 'absolute', right: '.35rem', top: '50%', transform: 'translateY(-50%)',
+                    background: 'none', border: 'none', cursor: 'pointer', width: 40, height: 40,
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    color: 'var(--text2)' }}>
+                  {showPwd ? <IconEyeOff size={20} stroke={1.7} aria-hidden /> : <IconEye size={20} stroke={1.7} aria-hidden />}
                 </button>
               </div>
             </div>
 
             {loginErr && (
-              <div style={{ background: 'var(--red-dim)', border: '1px solid rgba(239,68,68,.3)',
-                borderRadius: 'var(--radius)', padding: '.65rem .85rem',
-                fontSize: '.82rem', color: 'var(--red)', display: 'flex', alignItems: 'center', gap: '.5rem' }}>
-                <span>⚠️</span> {loginErr}
-              </div>
+              <div className="alert alert-error" role="alert">{loginErr}</div>
             )}
 
             <Button type="submit" depth loading={loading}
@@ -250,10 +234,12 @@ export default function LoginPage() {
                   autoComplete="new-password"
                   style={{ width: '100%', paddingRight: '2.75rem' }} />
                 <button type="button" onClick={() => setShowRPwd(v => !v)}
-                  style={{ position: 'absolute', right: '.75rem', top: '50%', transform: 'translateY(-50%)',
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    color: 'var(--text3)', fontSize: '.85rem' }}>
-                  {showRPwd ? '🙈' : '👁'}
+                  aria-label={showRPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  style={{ position: 'absolute', right: '.35rem', top: '50%', transform: 'translateY(-50%)',
+                    background: 'none', border: 'none', cursor: 'pointer', width: 40, height: 40,
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    color: 'var(--text2)' }}>
+                  {showRPwd ? <IconEyeOff size={20} stroke={1.7} aria-hidden /> : <IconEye size={20} stroke={1.7} aria-hidden />}
                 </button>
               </div>
             </div>
@@ -298,18 +284,10 @@ export default function LoginPage() {
             </div>
 
             {rErr && (
-              <div style={{ background: 'var(--red-dim)', border: '1px solid rgba(239,68,68,.3)',
-                borderRadius: 'var(--radius)', padding: '.65rem .85rem',
-                fontSize: '.82rem', color: 'var(--red)' }}>
-                ⚠️ {rErr}
-              </div>
+              <div className="alert alert-error" role="alert">{rErr}</div>
             )}
             {rOk && (
-              <div style={{ background: 'var(--green-dim)', border: '1px solid rgba(16,185,129,.3)',
-                borderRadius: 'var(--radius)', padding: '.65rem .85rem',
-                fontSize: '.82rem', color: 'var(--green)' }}>
-                ✅ {rOk}
-              </div>
+              <div className="alert alert-success" role="status">{rOk}</div>
             )}
 
             <Button type="submit" depth loading={rLoading}
@@ -327,9 +305,10 @@ export default function LoginPage() {
         )}
       </div>
 
-      <p style={{ position: 'relative', zIndex: 1, marginTop: '1.5rem', fontSize: '.72rem', color: 'var(--text3)', textAlign: 'center', opacity: .6 }}>
+      <p style={{ marginTop: '1.5rem', fontSize: '.75rem', color: 'var(--text3)', textAlign: 'center' }}>
         © 2026 Transit·Ya
       </p>
+      </div>
     </div>
   );
 }

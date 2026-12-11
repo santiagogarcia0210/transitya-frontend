@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconCash, IconTrash, IconPencil } from '@tabler/icons-react';
 
 const ESTADOS_FAC = ['Pendiente', 'Pagada'] as const;
 
@@ -150,7 +151,7 @@ export default function FacturacionPaqueteriaPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">💰 Facturación Paquetería</h2>
+          <h2 className="section-title"><IconCash size={16} stroke={1.8} aria-hidden="true" className="ico" /> Facturación Paquetería</h2>
           <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>
             {filtrados.length} factura{filtrados.length!==1?'s':''}
           </p>
@@ -176,7 +177,7 @@ export default function FacturacionPaqueteriaPage() {
       {loading ? (
         <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
       ) : filtrados.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">💰</div><p>Sin facturas</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconCash size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin facturas</p></div>
       ) : (
         <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
           {filtrados.map(f => (
@@ -209,7 +210,7 @@ export default function FacturacionPaqueteriaPage() {
                 </div>
               ) : (
                 <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={ev=>{ev.stopPropagation();setDelId(f.id);}}>🗑</button>
+                  onClick={ev=>{ev.stopPropagation();setDelId(f.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -221,14 +222,14 @@ export default function FacturacionPaqueteriaPage() {
           onClick={ev=>{if(ev.target===ev.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'580px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?'✏️ Editar factura':'+ Nueva factura'}
+              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar factura"}</>:'+ Nueva factura'}
             </h3>
             <div className="form-grid">
               <div className="form-grid form-grid-2">
                 <div>
                   <label style={L}>Cliente *</label>
                   <select className="select" value={form.clienteId} onChange={sf('clienteId')}>
-                    <option value="">— Seleccioná —</option>
+                    <option value="">Seleccioná</option>
                     {clientes.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
                   </select>
                 </div>
@@ -288,7 +289,7 @@ export default function FacturacionPaqueteriaPage() {
 
               <div><label style={L}>Observaciones</label><textarea className="textarea" rows={2} value={form.observaciones} onChange={sf('observaciones')}/></div>
             </div>
-            {msg && <p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>

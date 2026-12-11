@@ -5,6 +5,7 @@ import { serializarFirestore, toArray } from '@/lib/utils';
 import { fechaDMY, fechaISO, normalizarFecha, ordenarPorFechaDesc } from '@/lib/fechas';
 import Button from '@/components/ui/Button';
 import { exportarEgresosMensualPDF } from '@/lib/pdfResumen';
+import { IconCashOff, IconChartBar, IconCamera, IconPaperclip, IconAlertTriangle, IconSettings, IconFileText, IconCar, IconPencil, IconTrash } from '@tabler/icons-react';
 
 type TabEgr = 'carga' | 'buscar' | 'stats';
 
@@ -209,10 +210,10 @@ export default function EgresosPage() {
       }
       if (form.id) {
         await api.put(`/api/egresos/${form.id}`, payload);
-        setMsgCarga({ text: '✅ Egreso actualizado.', ok: true });
+        setMsgCarga({ text: 'Egreso actualizado.', ok: true });
       } else {
         await api.post('/api/egresos', payload);
-        setMsgCarga({ text: '✅ Egreso guardado.', ok: true });
+        setMsgCarga({ text: 'Egreso guardado.', ok: true });
         setForm(EMPTY); setArchivo(null); setPreviewUrl('');
       }
       cargar();
@@ -289,7 +290,7 @@ export default function EgresosPage() {
       {/* Header */}
       <div className="section-header">
         <div>
-          <div className="section-icon amber">💸</div>
+          <div className="section-icon amber"><IconCashOff size={20} stroke={1.8} aria-hidden="true" className="ico" /></div>
         </div>
         <div style={{ flex:1 }}>
           <div className="section-title">Egresos</div>
@@ -306,7 +307,7 @@ export default function EgresosPage() {
           Consultar
         </button>
         <button className={`tab-inner${tab==='stats'?' active':''}`} onClick={() => setTab('stats')}>
-          📊 Estadísticas
+          <IconChartBar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Estadísticas
         </button>
       </div>
 
@@ -349,7 +350,7 @@ export default function EgresosPage() {
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'.4rem' }}>
                 <label style={L}>Comprobante</label>
                 <Button variant="success" size="sm" loading={scanning} onClick={escanear}>
-                  {!scanning && '📷 Escanear con IA'}
+                  {!scanning && <><IconCamera size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Escanear con IA"}</>}
                   {scanning && 'Escaneando…'}
                 </Button>
               </div>
@@ -361,7 +362,7 @@ export default function EgresosPage() {
                 {previewUrl
                   ? <img src={previewUrl} alt="comprobante"
                       style={{ maxHeight:120, maxWidth:'100%', borderRadius:'var(--radius)', objectFit:'contain' }} />
-                  : '📎 Clic para adjuntar imagen o PDF'}
+                  : <><IconPaperclip size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Clic para adjuntar imagen o PDF"}</>}
               </div>
               {archivo && <p style={{ fontSize:'.75rem', color:'var(--text3)', marginTop:'.3rem' }}>{archivo.name}</p>}
             </div>
@@ -370,7 +371,7 @@ export default function EgresosPage() {
           {requiereRevision && scanWarnings.length > 0 && (
             <div style={{ background:'rgba(245,158,11,.1)', border:'1px solid var(--amber)',
               borderRadius:'var(--radius)', padding:'.75rem 1rem', marginTop:'1rem', fontSize:'.82rem', color:'var(--amber)' }}>
-              ⚠️ La IA completó el escaneo pero encontró datos dudosos. Verificá antes de guardar:
+              <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> La IA completó el escaneo pero encontró datos dudosos. Verificá antes de guardar:
               <ul style={{ margin:'.35rem 0 0 1.1rem', padding:0 }}>
                 {scanWarnings.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
@@ -381,7 +382,7 @@ export default function EgresosPage() {
             <div style={{ background:'var(--amber-dim)', border:'1px solid var(--amber)',
               borderRadius:'var(--radius)', padding:'.75rem 1rem', marginTop:'1rem',
               fontSize:'.82rem', color:'var(--amber)' }}>
-              ⚠️ Ya existe un egreso con la misma fecha y monto. ¿Querés guardarlo igual?
+              <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Ya existe un egreso con la misma fecha y monto. ¿Querés guardarlo igual?
               <div style={{ display:'flex', gap:'.5rem', marginTop:'.5rem' }}>
                 <button className="btn btn-primary" style={{ fontSize:'.78rem', padding:'.3rem .75rem' }}
                   onClick={() => { setDupWarning(false); guardar(true); }}>Sí, guardar igual</button>
@@ -392,7 +393,7 @@ export default function EgresosPage() {
           )}
 
           {msgCarga && (
-            <p style={{ fontSize:'.82rem', color:msgCarga.ok?'var(--green)':'var(--red)', marginTop:'.75rem' }}>
+            <p className={`alert ${msgCarga.ok ? 'alert-success' : 'alert-error'}`} role={msgCarga.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>
               {msgCarga.text}
             </p>
           )}
@@ -419,7 +420,7 @@ export default function EgresosPage() {
                 onKeyDown={e => e.key === 'Enter' && setShowFiltros(false)} />
               <button className="btn btn-secondary"
                 onClick={() => setShowFiltros(v => !v)}>
-                ⚙ Filtros{(filtroDesde||filtroHasta||filtroMontoMin||filtroMontoMax||filtroCateg||filtroChofer) ? ' ●' : ''}
+                <IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" /> Filtros{(filtroDesde||filtroHasta||filtroMontoMin||filtroMontoMax||filtroCateg||filtroChofer) ? ' ●' : ''}
               </button>
             </div>
 
@@ -472,13 +473,13 @@ export default function EgresosPage() {
                     value={pdfMes} onChange={e => setPdfMes(e.target.value)} />
                   <button className="btn btn-secondary" style={{ fontSize:'.78rem', padding:'.35rem .75rem', whiteSpace:'nowrap' }}
                     onClick={exportarMes} disabled={exportandoPDF || loading}>
-                    {exportandoPDF ? '…' : '📄 Exportar mes (PDF)'}
+                    {exportandoPDF ? '…' : <><IconFileText size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Exportar mes (PDF)"}</>}
                   </button>
                 </div>
               </div>
 
               {filtrados.length === 0 ? (
-                <div className="empty-state"><div className="empty-icon">💸</div><p>Sin egresos encontrados.</p></div>
+                <div className="empty-state"><div className="empty-icon"><IconCashOff size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin egresos encontrados.</p></div>
               ) : (
                 <div style={{ display:'flex', flexDirection:'column', gap:'.4rem' }}>
                   {filtrados.map(e => (
@@ -492,7 +493,7 @@ export default function EgresosPage() {
                           {e.fecha      && <span>{fechaDMY(e.fecha)}</span>}
                           {e.categoria  && <span className="badge badge-amber" style={{fontSize:'.68rem'}}>{e.categoria}</span>}
                           {e.proveedor  && <span>{e.proveedor}</span>}
-                          {e.chofer     && <span>🚗 {e.chofer}</span>}
+                          {e.chofer     && <span><IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {e.chofer}</span>}
                           {e.observaciones && <span>{e.observaciones}</span>}
                         </div>
                         {e.comprobante && (
@@ -510,14 +511,14 @@ export default function EgresosPage() {
                               monto:String(Math.round(parseFloat(String(e.monto || 0)))),
                               categoria:e.categoria, proveedor:e.proveedor, chofer:e.chofer, observaciones:e.observaciones });
                             setPreviewUrl(e.comprobante||''); setArchivo(null); setTab('carga');
-                          }}>✏ Editar</button>
+                          }}><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" /> Editar</button>
                         {confirmDelete === e.id ? (
                           <div style={{ display:'flex', gap:2 }}>
                             <button className="btn btn-danger btn-sm" onClick={() => eliminar(e.id)}>✓</button>
                             <button className="btn btn-secondary btn-sm" onClick={() => setConfirmDelete(null)}>✕</button>
                           </div>
                         ) : (
-                          <button className="btn btn-secondary btn-sm" onClick={() => setConfirmDelete(e.id)}>🗑</button>
+                          <button className="btn btn-secondary btn-sm" onClick={() => setConfirmDelete(e.id)}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                         )}
                       </div>
                     </div>
@@ -572,11 +573,11 @@ export default function EgresosPage() {
 
               {/* Gráfico de barras por categoría */}
               {porCategoria.length === 0 ? (
-                <div className="empty-state"><div className="empty-icon">📊</div>
+                <div className="empty-state"><div className="empty-icon"><IconChartBar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
                   <p>Sin egresos para {MESES[statsMes]} {statsAnio}</p></div>
               ) : (
                 <div className="card">
-                  <div className="card-title">Por categoría — {MESES[statsMes]} {statsAnio}</div>
+                  <div className="card-title">Por categoría, {MESES[statsMes]} {statsAnio}</div>
                   <div style={{ display:'flex', flexDirection:'column', gap:'.6rem', marginTop:'.5rem' }}>
                     {porCategoria.map(c => (
                       <div key={c.cat}>
@@ -606,12 +607,12 @@ export default function EgresosPage() {
                 if (!porChofer.length) return null;
                 return (
                   <div className="card" style={{ marginTop:'.75rem' }}>
-                    <div className="card-title">Por chofer — {MESES[statsMes]} {statsAnio}</div>
+                    <div className="card-title">Por chofer, {MESES[statsMes]} {statsAnio}</div>
                     <div style={{ display:'flex', flexDirection:'column', gap:'.4rem', marginTop:'.5rem' }}>
                       {porChofer.map(c => (
                         <div key={c.chofer} style={{ display:'flex', justifyContent:'space-between',
                           alignItems:'center', padding:'6px 0', borderBottom:'1px solid var(--border)' }}>
-                          <span style={{ fontSize:'.88rem', color:'var(--text2)' }}>🚗 {c.chofer}</span>
+                          <span style={{ fontSize:'.88rem', color:'var(--text2)' }}><IconCar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {c.chofer}</span>
                           <span style={{ fontSize:'.88rem', fontWeight:700, color:'var(--red)' }}>{fmt(c.total)}</span>
                         </div>
                       ))}

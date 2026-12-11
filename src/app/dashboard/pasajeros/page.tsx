@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconUser, IconTrash, IconPencil } from '@tabler/icons-react';
 
 interface Pasajero {
   id: string; nombre: string; telefono: string; email: string;
@@ -81,7 +82,7 @@ export default function PasajerosPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">👤 Pasajeros</h2>
+          <h2 className="section-title"><IconUser size={16} stroke={1.8} aria-hidden="true" className="ico" /> Pasajeros</h2>
           <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>{filtrados.length} pasajero{filtrados.length!==1?'s':''}</p>
         </div>
         <button className="btn btn-primary" onClick={()=>abrir()}>+ Nuevo pasajero</button>
@@ -95,7 +96,7 @@ export default function PasajerosPage() {
       {loading?(
         <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
       ):filtrados.length===0?(
-        <div className="empty-state"><div className="empty-icon">👤</div><p>Sin pasajeros</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconUser size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin pasajeros</p></div>
       ):(
         <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
           {filtrados.map(p=>(
@@ -115,7 +116,7 @@ export default function PasajerosPage() {
                 </div>
               ):(
                 <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={e=>{e.stopPropagation();setDelId(p.id);}}>🗑</button>
+                  onClick={e=>{e.stopPropagation();setDelId(p.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -127,7 +128,7 @@ export default function PasajerosPage() {
           onClick={e=>{if(e.target===e.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'480px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?'✏️ Editar pasajero':'+ Nuevo pasajero'}
+              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar pasajero"}</>:'+ Nuevo pasajero'}
             </h3>
             <div className="form-grid">
               <div><label style={L}>Nombre *</label><input className="input" value={form.nombre} onChange={sf('nombre')}/></div>
@@ -138,7 +139,7 @@ export default function PasajerosPage() {
               <div><label style={L}>Dirección</label><input className="input" placeholder="Calle 123, Ciudad" value={form.direccion} onChange={sf('direccion')}/></div>
               <div><label style={L}>Observaciones</label><textarea className="textarea" rows={2} value={form.observaciones} onChange={sf('observaciones')}/></div>
             </div>
-            {msg&&<p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg&&<p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>

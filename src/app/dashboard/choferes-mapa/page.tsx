@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore } from '@/lib/utils';
+import { IconMap, IconRoad, IconBus, IconCircleCheck, IconCircleX, IconStopwatch, IconUser, IconMapPin, IconBroadcast } from '@tabler/icons-react';
 
 interface UbicChofer {
   usuario: string; rol?: string;
@@ -44,15 +45,15 @@ function MapaLive({ ubicaciones }: { ubicaciones: UbicChofer[] }) {
       ubicaciones.forEach(u => {
         if (!u.lat || !u.lng) return;
         const online = u.diffMin !== null && u.diffMin < 15;
-        const color  = online ? '#10b981' : '#ef4444';
+        const color  = online ? '#0B6E4A' : '#A61E14';
         const icon = L.divIcon({
           html: `<div style="background:${color};width:34px;height:34px;border-radius:50%;
-            display:flex;align-items:center;justify-content:center;font-size:16px;
-            border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">🚐</div>`,
+            display:flex;align-items:center;justify-content:center;
+            border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"/></svg></div>`,
           className: '', iconSize: [34, 34], iconAnchor: [17, 17],
         });
         const marker = L.marker([u.lat, u.lng], { icon })
-          .bindPopup(`<b>${u.usuario}</b>${u.hace ? `<br>⏱ ${u.hace}` : ''}`)
+          .bindPopup(`<b>${u.usuario}</b>${u.hace ? `<br>${u.hace}` : ''}`)
           .addTo(map);
         (marksRef.current as L.Marker[]).push(marker);
       });
@@ -127,7 +128,7 @@ export default function ChoferesMapaPage() {
       {/* Header */}
       <div className="section-header">
         <div>
-          <h2 className="section-title">🗺️ Choferes en vivo</h2>
+          <h2 className="section-title"><IconMap size={16} stroke={1.8} aria-hidden="true" className="ico" /> Choferes en vivo</h2>
           <p style={{ fontSize:'.82rem', color:'var(--text3)', marginTop:'.2rem' }}>
             {ubicaciones.filter(u => u.diffMin !== null && u.diffMin < 15).length} en línea · actualiza cada 30 s
           </p>
@@ -146,7 +147,7 @@ export default function ChoferesMapaPage() {
             <div style={{ marginBottom:'1.25rem' }}>
               <p style={{ fontSize:'.78rem', fontWeight:700, color:'var(--text3)',
                 textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'.75rem' }}>
-                🛣 Reporte KM hoy
+                <IconRoad size={16} stroke={1.8} aria-hidden="true" className="ico" /> Reporte KM hoy
               </p>
               <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:'.75rem' }}>
                 {estadoChof.map((c, i) => {
@@ -171,11 +172,11 @@ export default function ChoferesMapaPage() {
                         <div style={{ flex:1, minWidth:0 }}>
                           <p style={{ fontSize:'.9rem', fontWeight:700, color:'var(--text)',
                             overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                            {c.nombre || '—'}
+                            {c.nombre || '-'}
                           </p>
                           {c.vehiculo && (
                             <p style={{ fontSize:'.75rem', color:'var(--text3)', fontWeight:600 }}>
-                              🚐 {c.vehiculo}
+                              <IconBus size={20} stroke={1.8} aria-hidden="true" className="ico" /> {c.vehiculo}
                             </p>
                           )}
                         </div>
@@ -184,13 +185,13 @@ export default function ChoferesMapaPage() {
                           background: ok ? 'var(--green-dim)' : 'var(--red-dim)',
                           border: `1px solid ${ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`,
                           padding:'.2rem .5rem', borderRadius:99, whiteSpace:'nowrap' }}>
-                          {ok ? '✅ OK' : '❌ Sin rep.'}
+                          {ok ? <><IconCircleCheck size={16} stroke={1.8} aria-hidden="true" className="ico" />{" OK"}</> : <><IconCircleX size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Sin rep."}</>}
                         </span>
                       </div>
 
                       {hace && (
                         <p style={{ fontSize:'.72rem', color:'var(--text3)', marginBottom:'.6rem' }}>
-                          ⏱ {hace}
+                          <IconStopwatch size={20} stroke={1.8} aria-hidden="true" className="ico" /> {hace}
                         </p>
                       )}
 
@@ -199,12 +200,12 @@ export default function ChoferesMapaPage() {
                         <button className="btn btn-secondary btn-sm"
                           style={{ fontSize:'.72rem', flex:1 }}
                           onClick={() => router.push(`/dashboard/recorridos?chofer=${encodeURIComponent(c.nombre)}`)}>
-                          🛣️ Ver recorrido
+                          <IconRoad size={16} stroke={1.8} aria-hidden="true" className="ico" /> Ver recorrido
                         </button>
                         <button className="btn btn-secondary btn-sm"
                           style={{ fontSize:'.72rem', flex:1 }}
                           onClick={() => router.push(`/dashboard/asistencia?chofer=${encodeURIComponent(c.nombre)}`)}>
-                          👤 Ver pacientes
+                          <IconUser size={16} stroke={1.8} aria-hidden="true" className="ico" /> Ver pacientes
                         </button>
                       </div>
                     </div>
@@ -217,7 +218,7 @@ export default function ChoferesMapaPage() {
           {/* Mapa Leaflet */}
           <div className="card" style={{ padding:'1rem' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'.75rem' }}>
-              <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)' }}>📍 Mapa en tiempo real</p>
+              <p style={{ fontSize:'.85rem', fontWeight:600, color:'var(--text)' }}><IconMapPin size={16} stroke={1.8} aria-hidden="true" className="ico" /> Mapa en tiempo real</p>
               <div style={{ display:'flex', gap:'.5rem', flexWrap:'wrap' }}>
                 {ubicaciones.map(u => (
                   <span key={u.usuario} style={{
@@ -236,7 +237,7 @@ export default function ChoferesMapaPage() {
               <div style={{ height:380, display:'flex', alignItems:'center', justifyContent:'center',
                 color:'var(--text3)', flexDirection:'column', gap:'.75rem',
                 background:'var(--bg4)', borderRadius:'var(--radius-lg)' }}>
-                <span style={{ fontSize:'2rem' }}>📡</span>
+                <span style={{ fontSize:'2rem' }}><IconBroadcast size={20} stroke={1.8} aria-hidden="true" className="ico" /></span>
                 <p style={{ fontSize:'.875rem' }}>Sin choferes con GPS activo</p>
                 <p style={{ fontSize:'.78rem', color:'var(--text3)' }}>
                   Los choferes deben habilitar el GPS en la app

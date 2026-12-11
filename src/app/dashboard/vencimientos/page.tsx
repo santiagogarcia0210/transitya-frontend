@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { parseFecha, dmyAIso } from '@/lib/administrativo';
+import { IconCalendar, IconAlertTriangle, IconTrash, IconPencil } from '@tabler/icons-react';
 
 const TIPOS = ['Seguro', 'VTV', 'Licencia', 'Otro'];
 
@@ -134,7 +135,7 @@ export default function VencimientosPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">📅 Vencimientos</h2>
+          <h2 className="section-title"><IconCalendar size={16} stroke={1.8} aria-hidden="true" className="ico" /> Vencimientos</h2>
           <p style={{ fontSize:'.82rem', color:'var(--text3)', marginTop:'.2rem' }}>
             {counts.VENCIDO > 0 && <span style={{color:'var(--red)'}}>{counts.VENCIDO} vencido{counts.VENCIDO!==1?'s':''} · </span>}
             {counts.PROXIMO > 0 && <span style={{color:'var(--amber)'}}>{counts.PROXIMO} próximo{counts.PROXIMO!==1?'s':''} · </span>}
@@ -185,13 +186,13 @@ export default function VencimientosPage() {
         <div style={{ background:'var(--amber-dim)', border:'1px solid var(--amber)',
           borderRadius:'var(--radius-lg)', padding:'.85rem 1rem', marginBottom:'1rem' }}>
           <p style={{ fontSize:'.8rem', fontWeight:700, color:'var(--amber)', marginBottom:'.5rem' }}>
-            ⚠️ Próximos a vencer ({counts.PROXIMO})
+            <IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Próximos a vencer ({counts.PROXIMO})
           </p>
           <div style={{ display:'flex', flexDirection:'column', gap:'.3rem' }}>
             {lista.filter(v => v.estado === 'PROXIMO').map(v => (
               <div key={v.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center',
                 fontSize:'.82rem', color:'var(--text)' }}>
-                <span style={{ flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{v.descripcion}{(v.persona||v.chofer) && ` — ${v.persona||v.chofer}`}</span>
+                <span style={{ flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{v.descripcion}{(v.persona||v.chofer) && `, ${v.persona||v.chofer}`}</span>
                 <span style={{ fontWeight:700, color:'var(--amber)', flexShrink:0, marginLeft:'1rem' }}>
                   {v.diasRestantes} día{v.diasRestantes !== 1 ? 's' : ''}
                 </span>
@@ -206,7 +207,7 @@ export default function VencimientosPage() {
           <span className="spinner"/> Cargando vencimientos…
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">📅</div><p>Sin vencimientos en esta categoría</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconCalendar size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin vencimientos en esta categoría</p></div>
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:'.4rem' }}>
           {filtrados.map(v => {
@@ -248,7 +249,7 @@ export default function VencimientosPage() {
                   </div>
                 ) : (
                   <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                    onClick={ev=>{ev.stopPropagation();setConfirmDelete(v.id);}}>🗑</button>
+                    onClick={ev=>{ev.stopPropagation();setConfirmDelete(v.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                 )}
               </div>
             );
@@ -261,11 +262,11 @@ export default function VencimientosPage() {
           onClick={e=>{if(e.target===e.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'480px',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id ? '✏️ Editar vencimiento' : '+ Nuevo vencimiento'}
+              {form.id ? <><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar vencimiento"}</> : '+ Nuevo vencimiento'}
             </h3>
             <div className="form-grid">
               <div><label style={L}>Descripción *</label>
-                <input className="input" placeholder="Ej: Licencia de conducir — Juan Pérez" value={form.descripcion} onChange={setF('descripcion')}/></div>
+                <input className="input" placeholder="Ej: Licencia de conducir, Juan Pérez" value={form.descripcion} onChange={setF('descripcion')}/></div>
               <div className="form-grid form-grid-2">
                 <div><label style={L}>Tipo</label>
                   <select className="select" value={form.tipo} onChange={setF('tipo')}>
@@ -286,7 +287,7 @@ export default function VencimientosPage() {
               <div><label style={L}>Notas</label>
                 <input className="input" placeholder="Opcional…" value={form.notas} onChange={setF('notas')}/></div>
             </div>
-            {msg&&<p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg&&<p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>

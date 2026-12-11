@@ -5,6 +5,7 @@ import { serializarFirestore, toArray } from '@/lib/utils';
 import { useRequireAdmin } from '@/hooks/useRequireAdmin';
 import ObraSocialSelect from '@/components/ObraSocialSelect';
 import { limpiarPayloadBeneficiario, mensajeGuardado } from '@/lib/beneficiarioForm';
+import { IconClipboardList, IconAlertTriangle, IconMapPin, IconDownload, IconUser, IconCalendar, IconClock, IconNotes, IconPencil } from '@tabler/icons-react';
 
 type Tab = 'alta' | 'baja' | 'ver' | 'fs';
 const DIAS_SEM = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
@@ -292,11 +293,11 @@ export default function RegistroPage() {
       });
       if (form.id) {
         await api.put(`/api/beneficiarios/${form.id}`, payload);
-        setMsgAlta({ text: '✅ Beneficiario actualizado.', ok: true });
+        setMsgAlta({ text: 'Beneficiario actualizado.', ok: true });
         setEditando(null);
       } else {
         await api.post('/api/beneficiarios', payload);
-        setMsgAlta({ text: '✅ Alta guardada.', ok: true });
+        setMsgAlta({ text: 'Alta guardada.', ok: true });
         setForm(EMPTY);
       }
       cargar();
@@ -323,7 +324,7 @@ export default function RegistroPage() {
         nombre: confirmBaja.apellidoYNombre,
         observaciones: bajaNota || 'Baja manual desde sistema',
       });
-      setMsgBaja({ text: `✅ ${confirmBaja.apellidoYNombre} dado/a de baja.`, ok: true });
+      setMsgBaja({ text: `${confirmBaja.apellidoYNombre} dado/a de baja.`, ok: true });
       setConfirmBaja(null); setBajaNota('');
       setBajaResult(r => r.filter(b => b.id !== confirmBaja.id));
       cargar();
@@ -334,7 +335,7 @@ export default function RegistroPage() {
   /* ── Inline form ── */
   const renderAltaForm = (isEdit?: boolean) => (
     <div className="card">
-      <div className="card-title">{isEdit ? `✏️ Editando: ${editando!.apellidoYNombre}` : 'Datos del beneficiario'}</div>
+      <div className="card-title">{isEdit ? `Editando: ${editando!.apellidoYNombre}` : 'Datos del beneficiario'}</div>
       <div className="form-grid">
         <div>
           <label style={L}>Apellido y Nombre *</label>
@@ -395,8 +396,7 @@ export default function RegistroPage() {
       </div>
 
       {msgAlta && (
-        <p style={{ fontSize: '.82rem', marginTop: '.75rem',
-          color: msgAlta.ok ? 'var(--green)' : 'var(--red)' }}>
+        <p className={`alert ${msgAlta.ok ? 'alert-success' : 'alert-error'}`} role={msgAlta.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem' }}>
           {msgAlta.text}
         </p>
       )}
@@ -427,7 +427,7 @@ export default function RegistroPage() {
     <div>
       <div className="section-header">
         <div style={{ flex: 1 }}>
-          <div className="section-title">📋 Registro</div>
+          <div className="section-title"><IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Registro</div>
           <div className="section-sub">Alta, baja y consulta de beneficiarios</div>
         </div>
       </div>
@@ -436,7 +436,7 @@ export default function RegistroPage() {
         <div style={{ background: 'var(--red-dim)', border: '1px solid rgba(239,68,68,.3)',
           borderRadius: 'var(--radius)', padding: '.65rem .85rem', fontSize: '.82rem',
           color: 'var(--red)', marginBottom: '1rem' }}>
-          ⚠️ {errLoad}
+          <IconAlertTriangle size={20} stroke={1.8} aria-hidden="true" className="ico" /> {errLoad}
         </div>
       )}
 
@@ -455,7 +455,7 @@ export default function RegistroPage() {
         </button>
         <button className={`tab-inner${tab === 'fs' ? ' active' : ''}`}
           onClick={() => setTab('fs')}>
-          📋 Base de datos
+          <IconClipboardList size={16} stroke={1.8} aria-hidden="true" className="ico" /> Base de datos
         </button>
       </div>
 
@@ -482,10 +482,7 @@ export default function RegistroPage() {
           </div>
 
           {msgBaja && (
-            <div style={{ background: msgBaja.ok ? 'var(--green-dim)' : 'var(--red-dim)',
-              border: `1px solid ${msgBaja.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`,
-              borderRadius: 'var(--radius)', padding: '.65rem .85rem', fontSize: '.82rem',
-              color: msgBaja.ok ? 'var(--green)' : 'var(--red)', margin: '.75rem 0' }}>
+            <div className={`alert ${msgBaja.ok ? 'alert-success' : 'alert-error'}`} role={msgBaja.ok ? 'status' : 'alert'} style={{ background: msgBaja.ok ? 'var(--green-dim)' : 'var(--red-dim)', border: `1px solid ${msgBaja.ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)'}`, borderRadius: 'var(--radius)', padding: '.65rem .85rem', fontSize: '.82rem', margin: '.75rem 0' }}>
               {msgBaja.text}
             </div>
           )}
@@ -496,10 +493,10 @@ export default function RegistroPage() {
                 <div className="result-body">
                   <div className="result-name">{b.apellidoYNombre}</div>
                   <div className="result-meta">
-                    <span>DNI: <b>{b.dni || '—'}</b></span>
+                    <span>DNI: <b>{b.dni || '-'}</b></span>
                     {b.nroAfiliado && <span>Afil: <b>{b.nroAfiliado}</b></span>}
                     {b.obraSocial  && <span>{b.obraSocial}</span>}
-                    {b.localidad   && <span>📍 {b.localidad}</span>}
+                    {b.localidad   && <span><IconMapPin size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.localidad}</span>}
                   </div>
                 </div>
                 <div className="result-actions">
@@ -512,7 +509,7 @@ export default function RegistroPage() {
                     </div>
                   ) : (
                     <button className="btn btn-secondary btn-sm" onClick={() => setConfirmBaja(b)}>
-                      ⬇ Dar de baja
+                      <IconDownload size={16} stroke={1.8} aria-hidden="true" className="ico" /> Dar de baja
                     </button>
                   )}
                 </div>
@@ -552,7 +549,7 @@ export default function RegistroPage() {
             </div>
           ) : filtrados.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">👤</div>
+              <div className="empty-icon"><IconUser size={44} stroke={1.8} aria-hidden="true" className="ico" /></div>
               <p>{busqueda || filtroLocalidad ? 'Sin resultados' : 'Sin beneficiarios activos'}</p>
             </div>
           ) : (
@@ -566,19 +563,19 @@ export default function RegistroPage() {
                         {b.dni        && <span>DNI: <b>{b.dni}</b></span>}
                         {b.nroAfiliado&& <span>Afil: <b>{b.nroAfiliado}</b></span>}
                         {b.obraSocial && <span>{b.obraSocial}</span>}
-                        {b.localidad  && <span>📍 {b.localidad}</span>}
+                        {b.localidad  && <span><IconMapPin size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.localidad}</span>}
                         {b.diasAtencion.length > 0 && (
-                          <span>📅 {b.diasAtencion.map(d => DIA_ABREV[d.toLowerCase()] || d.slice(0,3)).join(' ')}</span>
+                          <span><IconCalendar size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.diasAtencion.map(d => DIA_ABREV[d.toLowerCase()] || d.slice(0,3)).join(' ')}</span>
                         )}
                         {(b.horaIngreso && b.horaEgreso) ? (
-                          <span>🕐 {b.tieneHorariosEspeciales ? 'Variable' : `${b.horaIngreso} - ${b.horaEgreso}`}</span>
+                          <span><IconClock size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.tieneHorariosEspeciales ? 'Variable' : `${b.horaIngreso} - ${b.horaEgreso}`}</span>
                         ) : b.tieneHorariosEspeciales ? (
-                          <span>🕐 Variable</span>
+                          <span><IconClock size={16} stroke={1.8} aria-hidden="true" className="ico" /> Variable</span>
                         ) : b.horarioTurno ? (
-                          <span>🕐 {b.horarioTurno}</span>
+                          <span><IconClock size={20} stroke={1.8} aria-hidden="true" className="ico" /> {b.horarioTurno}</span>
                         ) : null}
                         {b.lat && b.lng ? (
-                          <span className="badge badge-green" title={`${b.lat}, ${b.lng}`}>📍 GPS</span>
+                          <span className="badge badge-green" title={`${b.lat}, ${b.lng}`}><IconMapPin size={16} stroke={1.8} aria-hidden="true" className="ico" /> GPS</span>
                         ) : manualId === b.id ? (
                           <div style={{ display: 'flex', gap: '.3rem', alignItems: 'center', flexWrap: 'wrap' }}
                             onClick={ev => ev.stopPropagation()}>
@@ -602,19 +599,19 @@ export default function RegistroPage() {
                               style={{ fontSize: '.72rem', padding: '2px 8px' }}
                               disabled={ubicando === b.id}
                               onClick={ev => { ev.stopPropagation(); ubicarBeneficiario(b.id); }}>
-                              {ubicando === b.id ? '…' : '📍 Ubicar'}
+                              {ubicando === b.id ? '…' : <><IconMapPin size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Ubicar"}</>}
                             </button>
                             <button className="btn btn-secondary btn-sm"
                               style={{ fontSize: '.72rem', padding: '2px 8px' }}
                               onClick={ev => abrirManual(b.id, ev)}>
-                              📝 Manual
+                              <IconNotes size={16} stroke={1.8} aria-hidden="true" className="ico" /> Manual
                             </button>
                           </div>
                         )}
                       </div>
                     </div>
                     <div className="result-actions">
-                      <button className="btn btn-secondary btn-sm" onClick={() => abrirEdicion(b)}>✏ Editar</button>
+                      <button className="btn btn-secondary btn-sm" onClick={() => abrirEdicion(b)}><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" /> Editar</button>
                     </div>
                   </div>
                 ))}
@@ -683,18 +680,18 @@ export default function RegistroPage() {
                       <td style={{ padding: '7px 10px' }}>
                         {b.diasAtencion.length > 0
                           ? b.diasAtencion.map(d => DIA_ABREV[d.toLowerCase()] || d.slice(0,3)).join(' ')
-                          : '—'}
+                          : '-'}
                       </td>
                       <td style={{ padding: '7px 10px' }}>
                         {b.tieneHorariosEspeciales
                           ? 'Variable'
                           : b.horaIngreso && b.horaEgreso
                             ? `${b.horaIngreso} - ${b.horaEgreso}`
-                            : b.horarioTurno || '—'}
+                            : b.horarioTurno || '-'}
                       </td>
                       <td style={{ padding: '7px 10px' }} onClick={ev => ev.stopPropagation()}>
                         {b.lat && b.lng ? (
-                          <span title={`${b.lat}, ${b.lng}`}>📍</span>
+                          <span title={`${b.lat}, ${b.lng}`}><IconMapPin size={20} stroke={1.8} aria-hidden="true" className="ico" /></span>
                         ) : manualId === b.id ? (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '.2rem' }}>
                             <div style={{ display: 'flex', gap: '.2rem' }}>
@@ -721,12 +718,12 @@ export default function RegistroPage() {
                               style={{ fontSize: '.72rem', padding: '2px 6px' }}
                               disabled={ubicando === b.id}
                               onClick={ev => { ev.stopPropagation(); ubicarBeneficiario(b.id); }}>
-                              {ubicando === b.id ? '…' : '📍'}
+                              {ubicando === b.id ? '…' : <><IconMapPin size={16} stroke={1.8} aria-hidden="true" className="ico" /></>}
                             </button>
                             <button className="btn btn-secondary btn-sm"
                               style={{ fontSize: '.72rem', padding: '2px 6px' }}
                               onClick={ev => abrirManual(b.id, ev)}>
-                              📝
+                              <IconNotes size={20} stroke={1.8} aria-hidden="true" className="ico" />
                             </button>
                           </div>
                         )}
@@ -736,7 +733,7 @@ export default function RegistroPage() {
                       </td>
                       <td style={{ padding: '7px 10px' }}>
                         <button className="btn btn-secondary btn-sm"
-                          onClick={ev => { ev.stopPropagation(); abrirEdicion(b); }}>✏</button>
+                          onClick={ev => { ev.stopPropagation(); abrirEdicion(b); }}><IconPencil size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
                       </td>
                     </tr>
                   ))}

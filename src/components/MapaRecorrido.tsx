@@ -34,7 +34,7 @@ export default function MapaRecorrido({ paradas }: { paradas: any[] }) {
       });
 
       if (coords.length > 1) {
-        L.polyline(coords, { color: '#7c3aed', weight: 3 }).addTo(map);
+        L.polyline(coords, { color: '#2563C9', weight: 3 }).addTo(map);
         map.fitBounds(coords);
       }
 

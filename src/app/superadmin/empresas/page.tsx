@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { IconBuilding, IconAlertTriangle, IconSettings } from '@tabler/icons-react';
 
 interface Empresa {
   tenantId: string; nombre: string; tipo: string; email: string;
@@ -29,7 +30,7 @@ function diasRestantes(fecha: string): number {
 
 function DiasBadge({ fecha }: { fecha: string }) {
   const dias = diasRestantes(fecha);
-  if (dias <= -999) return <span className="badge badge-gray">—</span>;
+  if (dias <= -999) return <span className="badge badge-gray">-</span>;
   const cls = dias > 10 ? 'badge-green' : dias > 0 ? 'badge-amber' : 'badge-red';
   return <span className={`badge ${cls}`}>{dias > 0 ? `${dias}d` : 'Vencida'}</span>;
 }
@@ -107,7 +108,7 @@ export default function EmpresasPage() {
     ));
     try {
       await api.put(`/api/superadmin/empresas/${empresa.tenantId}/estado`, { activo: nuevoActivo, motivo: motivo || '' });
-      setAccionMsg(`✅ Empresa ${nuevoActivo ? 'reactivada' : 'suspendida'}.`);
+      setAccionMsg(`Empresa ${nuevoActivo ? 'reactivada' : 'suspendida'}.`);
     } catch {
       // Rollback on error
       setLista(prev => prev.map(e =>
@@ -115,7 +116,7 @@ export default function EmpresasPage() {
           ? { ...e, activo: empresa.activo, suspendida: empresa.suspendida }
           : e
       ));
-      setAccionMsg('❌ Error al cambiar estado. No se guardó el cambio.');
+      setAccionMsg('Error al cambiar estado. No se guardó el cambio.');
     }
     setToggling(prev => { const s = new Set(prev); s.delete(empresa.tenantId); return s; });
   };
@@ -126,7 +127,7 @@ export default function EmpresasPage() {
     <div>
       <div className="section-header" style={{ marginBottom:'1.25rem' }}>
         <div>
-          <div className="section-title">🏢 Empresas</div>
+          <div className="section-title"><IconBuilding size={16} stroke={1.8} aria-hidden="true" className="ico" /> Empresas</div>
           <div className="section-sub">{filtradas.length} de {lista.length} empresa{lista.length !== 1 ? 's' : ''}</div>
         </div>
         <button className="btn btn-secondary" style={{ fontSize:'.8rem' }} onClick={cargar}>↻ Actualizar</button>
@@ -164,7 +165,7 @@ export default function EmpresasPage() {
           <span className="spinner" /> Cargando…
         </div>
       ) : filtradas.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">🏢</div><p>Sin empresas</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconBuilding size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin empresas</p></div>
       ) : (
         <div style={{ overflowX:'auto' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'.82rem' }}>
@@ -184,7 +185,7 @@ export default function EmpresasPage() {
                       <div style={{ fontWeight:600, color:'var(--text)' }}>{e.nombre}</div>
                       <div style={{ fontSize:'.73rem', color:'var(--text3)' }}>{e.email}</div>
                     </td>
-                    <td style={{ padding:'8px 10px', color:'var(--text2)' }}>{TIPO_LABEL[e.tipo] || e.tipo || '—'}</td>
+                    <td style={{ padding:'8px 10px', color:'var(--text2)' }}>{TIPO_LABEL[e.tipo] || e.tipo || '-'}</td>
                     <td style={{ padding:'8px 10px' }}>
                       <span className="badge badge-blue" style={{ fontSize:'.72rem' }}>{PLAN_LABEL[e.plan] || e.plan}</span>
                     </td>
@@ -194,7 +195,7 @@ export default function EmpresasPage() {
                       </span>
                     </td>
                     <td style={{ padding:'8px 10px', color:'var(--text3)', fontSize:'.78rem' }}>
-                      {e.fechaProximoCobro ? new Date(e.fechaProximoCobro).toLocaleDateString('es-AR') : '—'}
+                      {e.fechaProximoCobro ? new Date(e.fechaProximoCobro).toLocaleDateString('es-AR') : '-'}
                     </td>
                     <td style={{ padding:'8px 10px' }}><DiasBadge fecha={e.fechaProximoCobro} /></td>
                     <td style={{ padding:'8px 10px' }}>
@@ -202,7 +203,7 @@ export default function EmpresasPage() {
                         {e.choferesActivos}/{e.maxChoferes == null ? '∞' : e.maxChoferes}
                       </span>
                       {e.maxChoferes != null && e.maxChoferes > 0 && e.choferesActivos > e.maxChoferes && (
-                        <span className="badge badge-red" style={{ marginLeft:'.4rem', fontSize:'.68rem' }}>⚠ Exceso</span>
+                        <span className="badge badge-red" style={{ marginLeft:'.4rem', fontSize:'.68rem' }}><IconAlertTriangle size={16} stroke={1.8} aria-hidden="true" className="ico" /> Exceso</span>
                       )}
                     </td>
                     <td style={{ padding:'8px 10px' }}>
@@ -222,7 +223,7 @@ export default function EmpresasPage() {
                             }}
                             style={{
                               width:36, height:20, borderRadius:10, border:'none', cursor:'pointer',
-                              background: isSusp ? '#4B5563' : '#6C5FFF',
+                              background: isSusp ? '#4B5563' : '#2563C9',
                               position:'relative', flexShrink:0, padding:0,
                               transition:'background .2s',
                             }}
@@ -286,7 +287,7 @@ export default function EmpresasPage() {
           <div className="card" style={{ width:'100%', maxWidth:600, maxHeight:'88vh', overflowY:'auto', padding:'1.5rem' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
               <h3 style={{ fontSize:'1rem', fontWeight:700, color:'var(--text)' }}>
-                🏢 Detalle de empresa
+                <IconBuilding size={16} stroke={1.8} aria-hidden="true" className="ico" /> Detalle de empresa
               </h3>
               <button className="btn btn-secondary btn-sm" onClick={() => { setDetalleId(''); setDetalle(null); }}>✕</button>
             </div>
@@ -307,7 +308,7 @@ export default function EmpresasPage() {
                       ['Tenant ID', detalleId]] as [string, string][]).map(([k,v]) => (
                       <div key={k}>
                         <label style={L}>{k}</label>
-                        <span style={{ color:'var(--text)' }}>{String(v||'—')}</span>
+                        <span style={{ color:'var(--text)' }}>{String(v||'-')}</span>
                       </div>
                     ))}
                   </div>
@@ -318,15 +319,15 @@ export default function EmpresasPage() {
                   <div style={{ fontSize:'.72rem', fontWeight:700, color:'var(--text3)', textTransform:'uppercase',
                     letterSpacing:'.06em', marginBottom:'.5rem' }}>Suscripción</div>
                   <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'.5rem', fontSize:'.82rem' }}>
-                    {([['Plan', PLAN_LABEL[String(detalle.suscripcion.plan||'—')]||String(detalle.suscripcion.plan||'—')],
-                      ['Estado', String(detalle.suscripcion.estado||'—')],
-                      ['Próximo cobro', detalle.suscripcion.fechaProximoCobro ? new Date(String(detalle.suscripcion.fechaProximoCobro)).toLocaleDateString('es-AR') : '—'],
-                      ['Choferes incl.', String(detalle.suscripcion.choferesIncluidos||'—')],
-                      ['Precio', detalle.suscripcion.precio ? `$${Number(detalle.suscripcion.precio).toLocaleString('es-AR')}` : '—'],
+                    {([['Plan', PLAN_LABEL[String(detalle.suscripcion.plan||'-')]||String(detalle.suscripcion.plan||'-')],
+                      ['Estado', String(detalle.suscripcion.estado||'-')],
+                      ['Próximo cobro', detalle.suscripcion.fechaProximoCobro ? new Date(String(detalle.suscripcion.fechaProximoCobro)).toLocaleDateString('es-AR') : '-'],
+                      ['Choferes incl.', String(detalle.suscripcion.choferesIncluidos||'-')],
+                      ['Precio', detalle.suscripcion.precio ? `$${Number(detalle.suscripcion.precio).toLocaleString('es-AR')}` : '-'],
                     ] as [string, string][]).map(([k,v]) => (
                       <div key={k}>
                         <label style={L}>{k}</label>
-                        <span style={{ color:'var(--text)' }}>{String(v||'—')}</span>
+                        <span style={{ color:'var(--text)' }}>{String(v||'-')}</span>
                       </div>
                     ))}
                   </div>
@@ -371,7 +372,7 @@ export default function EmpresasPage() {
                     </span>
                   </label>
                   {msgOauth && (
-                    <p style={{ fontSize:'.78rem', marginTop:'.4rem', color: msgOauth.ok ? 'var(--green)' : 'var(--red)' }}>{msgOauth.text}</p>
+                    <p className={`alert ${msgOauth.ok ? 'alert-success' : 'alert-error'}`} role={msgOauth.ok ? 'status' : 'alert'} style={{ fontSize:'.78rem', marginTop:'.4rem' }}>{msgOauth.text}</p>
                   )}
                 </div>
 
@@ -380,7 +381,7 @@ export default function EmpresasPage() {
                     onClick={() => { setDetalleId(''); setDetalle(null); }}>Cerrar</button>
                   <button className="btn btn-primary" style={{ flex:1 }}
                     onClick={() => window.location.href = `/superadmin/features?tenant=${detalleId}`}>
-                    ⚙️ Editar features
+                    <IconSettings size={16} stroke={1.8} aria-hidden="true" className="ico" /> Editar features
                   </button>
                 </div>
               </div>

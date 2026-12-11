@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
+import { IconMap, IconTrash, IconPencil } from '@tabler/icons-react';
 
 const ESTADOS_RUTA = ['Planificada', 'En curso', 'Completada'] as const;
 type EstadoRuta = typeof ESTADOS_RUTA[number];
@@ -121,7 +122,7 @@ export default function RutasPage() {
     <div>
       <div className="section-header">
         <div>
-          <h2 className="section-title">🗺️ Rutas</h2>
+          <h2 className="section-title"><IconMap size={16} stroke={1.8} aria-hidden="true" className="ico" /> Rutas</h2>
           <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>
             {lista.length} ruta{lista.length!==1?'s':''}
             {lista.filter(r=>r.estado==='En curso').length > 0 &&
@@ -134,7 +135,7 @@ export default function RutasPage() {
       {loading ? (
         <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
       ) : lista.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">🗺️</div><p>Sin rutas planificadas</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconMap size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin rutas planificadas</p></div>
       ) : (
         <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
           {lista.map(r => (
@@ -158,7 +159,7 @@ export default function RutasPage() {
                 </div>
               ) : (
                 <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={ev=>{ev.stopPropagation();setDelId(r.id);}}>🗑</button>
+                  onClick={ev=>{ev.stopPropagation();setDelId(r.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -170,7 +171,7 @@ export default function RutasPage() {
           onClick={ev=>{if(ev.target===ev.currentTarget)cerrar();}}>
           <div className="card" style={{width:'100%',maxWidth:'560px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?'✏️ Editar ruta':'+ Nueva ruta'}
+              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar ruta"}</>:'+ Nueva ruta'}
             </h3>
             <div className="form-grid">
               <div><label style={L}>Nombre *</label><input className="input" placeholder="Ej: Ruta Norte Martes" value={form.nombre} onChange={sf('nombre')}/></div>
@@ -178,7 +179,7 @@ export default function RutasPage() {
                 <div>
                   <label style={L}>Repartidor</label>
                   <select className="select" value={form.repartidorId} onChange={sf('repartidorId')}>
-                    <option value="">— Seleccioná —</option>
+                    <option value="">Seleccioná</option>
                     {repartidores.map(r=><option key={r.id} value={r.id}>{r.nombre}</option>)}
                   </select>
                 </div>
@@ -226,7 +227,7 @@ export default function RutasPage() {
                 )}
               </div>
             </div>
-            {msg && <p style={{fontSize:'.82rem',color:msg.ok?'var(--green)':'var(--red)',marginTop:'.75rem'}}>{msg.text}</p>}
+            {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
             <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
               <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
               <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>
