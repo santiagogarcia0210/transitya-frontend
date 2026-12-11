@@ -2,30 +2,34 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
-import { serializarFirestore, toArray } from '@/lib/utils';
+import { serializarFirestore } from '@/lib/utils';
+import { API_PAQ, lista as listaDe, mensajeError } from '@/lib/envios';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import { IconBike, IconTrash, IconPencil } from '@tabler/icons-react';
 
 interface Repartidor {
   id: string; nombre: string; telefono: string;
-  vehiculo: string; zona: string; activo: boolean;
+  vehiculo: string; patente: string; zona: string; activo: boolean;
+  uid: string; email: string;
 }
-interface FormState {
-  id: string; nombre: string; telefono: string;
-  vehiculo: string; zona: string; activo: boolean;
-}
+type FormState = Repartidor;
+// Usuario de la app con rol chofer: el repartidor se vincula por uid (el email queda de respaldo).
+interface UsuarioChofer { uid: string; email: string; nombre: string }
 function norm(r: Record<string, unknown>): Repartidor {
   return {
     id:       String(r.id       || ''),
     nombre:   String(r.nombre   || r.NOMBRE   || ''),
     telefono: String(r.telefono || r.TELEFONO || ''),
     vehiculo: String(r.vehiculo || r.VEHICULO || ''),
+    patente:  String(r.patente  || ''),
     zona:     String(r.zona     || r.ZONA     || ''),
     activo:   r.activo !== false,
+    uid:      String(r.uid      || ''),
+    email:    String(r.email    || ''),
   };
 }
 const L: React.CSSProperties = { display:'block', fontSize:'.78rem', color:'var(--text3)', marginBottom:'.3rem', fontWeight:500 };
-const EMPTY: FormState = { id:'', nombre:'', telefono:'', vehiculo:'', zona:'', activo:true };
+const EMPTY: FormState = { id:'', nombre:'', telefono:'', vehiculo:'', patente:'', zona:'', activo:true, uid:'', email:'' };
 
 export default function RepartidoresPage() {
   const router = useRouter();
@@ -39,6 +43,8 @@ export default function RepartidoresPage() {
   const [saving,   setSaving]   = useState(false);
   const [delId,    setDelId]    = useState<string|null>(null);
   const [msg,      setMsg]      = useState<{text:string;ok:boolean}|null>(null);
+  const [errorCarga, setErrorCarga] = useState<string|null>(null);
+  const [usuarios, setUsuarios] = useState<UsuarioChofer[]>([]);
 
   useEffect(() => {
     if (!tipoLoading && tipo !== null && tipo !== 'paqueteria') router.replace('/dashboard');
@@ -46,8 +52,14 @@ export default function RepartidoresPage() {
 
   const cargar = async () => {
     setLoading(true);
-    try { const r = await api.get('/api/repartidores'); setLista(toArray(r.data).map(serializarFirestore).map(norm)); }
-    catch { /* silent */ } finally { setLoading(false); }
+    setErrorCarga(null);
+    const [rep, usu] = await Promise.allSettled([api.get(`${API_PAQ}/repartidores`), api.get('/api/usuarios')]);
+    if (rep.status === 'fulfilled') setLista(listaDe<Record<string, unknown>>(rep.value.data, 'repartidores').map(serializarFirestore).map(norm));
+    else setErrorCarga(mensajeError(rep.reason, 'No se pudieron cargar los repartidores.'));
+    if (usu.status === 'fulfilled') setUsuarios(listaDe<Record<string, unknown>>(usu.value.data, 'usuarios')
+      .filter(u => u.rol === 'chofer' && u.activo !== false)
+      .map(u => ({ uid: String(u.id || ''), email: String(u.email || ''), nombre: String(u.nombre || u.usuario || '') })));
+    setLoading(false);
   };
   useEffect(() => { if (tipo === 'paqueteria') cargar(); }, [tipo]);
 
@@ -58,9 +70,13 @@ export default function RepartidoresPage() {
 
   const sf = (k: keyof FormState) => (ev: React.ChangeEvent<HTMLInputElement>) =>
     setForm(f => ({ ...f, [k]: ev.target.value }));
+  const elegirUsuario = (uid: string) => {
+    const u = usuarios.find(x => x.uid === uid);
+    setForm(f => ({ ...f, uid, email: u ? u.email : f.email, nombre: f.nombre || (u ? u.nombre : '') }));
+  };
 
   const abrir = (r?: Repartidor) => {
-    setForm(r ? { id:r.id, nombre:r.nombre, telefono:r.telefono, vehiculo:r.vehiculo, zona:r.zona, activo:r.activo } : EMPTY);
+    setForm(r ? { ...r } : EMPTY);
     setMsg(null); setModal(true);
   };
   const cerrar = () => { setModal(false); setMsg(null); };
@@ -69,14 +85,15 @@ export default function RepartidoresPage() {
     if (!form.nombre) { setMsg({ text:'El nombre es obligatorio', ok:false }); return; }
     setSaving(true); setMsg(null);
     try {
-      form.id ? await api.put(`/api/repartidores/${form.id}`, form)
-              : await api.post('/api/repartidores', form);
+      if (form.id) await api.put(`${API_PAQ}/repartidores/${form.id}`, form);
+      else await api.post(`${API_PAQ}/repartidores`, form);
       cerrar(); cargar();
-    } catch { setMsg({ text:'Error al guardar', ok:false }); }
+    } catch (err) { setMsg({ text: mensajeError(err, 'No se pudo guardar el repartidor.'), ok:false }); }
     setSaving(false);
   };
   const eliminar = async (id: string) => {
-    try { await api.delete(`/api/repartidores/${id}`); setDelId(null); cargar(); } catch { /* silent */ }
+    try { await api.delete(`${API_PAQ}/repartidores/${id}`); setDelId(null); cargar(); }
+    catch (err) { setDelId(null); setErrorCarga(mensajeError(err, 'No se pudo dar de baja el repartidor.')); }
   };
 
   if (tipoLoading) return <div style={{padding:'2rem',color:'var(--text3)'}}><span className="spinner"/> Verificando…</div>;
@@ -97,6 +114,8 @@ export default function RepartidoresPage() {
         </div>
         <button className="btn btn-primary" onClick={() => abrir()}>+ Nuevo repartidor</button>
       </div>
+
+      {errorCarga && <p className="alert alert-error" role="alert" style={{marginBottom:'1rem'}}>{errorCarga}</p>}
 
       <div className="filter-bar">
         <input className="input" placeholder="Buscar nombre o zona…" value={busq} onChange={e=>setBusq(e.target.value)}/>
@@ -119,9 +138,10 @@ export default function RepartidoresPage() {
                 <div style={{display:'flex',alignItems:'center',gap:'.5rem',flexWrap:'wrap'}}>
                   <span style={{fontSize:'.88rem',fontWeight:600,color:'var(--text)'}}>{r.nombre}</span>
                   <span className={`badge ${r.activo?'badge-green':'badge-gray'}`}>{r.activo?'Activo':'Inactivo'}</span>
+                  {r.uid ? <span className="badge badge-blue">Con usuario</span> : <span className="badge badge-amber">Sin usuario vinculado</span>}
                 </div>
                 <p style={{fontSize:'.78rem',color:'var(--text3)',marginTop:'.15rem'}}>
-                  {r.vehiculo && r.vehiculo} {r.zona && `· ${r.zona}`} {r.telefono && `· ${r.telefono}`}
+                  {[r.vehiculo, r.patente, r.zona, r.telefono, r.email].filter(Boolean).join(' · ')}
                 </p>
               </div>
               {delId === r.id ? (
@@ -151,7 +171,18 @@ export default function RepartidoresPage() {
                 <div><label style={L}>Teléfono</label><input className="input" placeholder="11-1234-5678" value={form.telefono} onChange={sf('telefono')}/></div>
                 <div><label style={L}>Zona</label><input className="input" placeholder="Norte, Sur…" value={form.zona} onChange={sf('zona')}/></div>
               </div>
-              <div><label style={L}>Vehículo</label><input className="input" placeholder="Moto, Bici, Auto…" value={form.vehiculo} onChange={sf('vehiculo')}/></div>
+              <div className="form-grid form-grid-2">
+                <div><label style={L}>Vehículo</label><input className="input" placeholder="Camión, utilitario…" value={form.vehiculo} onChange={sf('vehiculo')}/></div>
+                <div><label style={L}>Patente</label><input className="input" value={form.patente} onChange={sf('patente')}/></div>
+              </div>
+              <div>
+                <label style={L} htmlFor="rep-usuario">Usuario de la app (para que vea sus viajes)</label>
+                <select id="rep-usuario" className="select" value={form.uid} onChange={e=>elegirUsuario(e.target.value)}>
+                  <option value="">Sin vincular</option>
+                  {usuarios.map(u=><option key={u.uid} value={u.uid}>{u.nombre || u.email}{u.email ? ` (${u.email})` : ''}</option>)}
+                </select>
+                {!form.uid && form.email && <p style={{fontSize:'.75rem',color:'var(--text2)',marginTop:'.3rem'}}>Vinculado por email: {form.email}. Elegí el usuario para vincularlo por cuenta.</p>}
+              </div>
               <div style={{display:'flex',alignItems:'center',gap:'.75rem'}}>
                 <label style={{...L,marginBottom:0}}>Activo</label>
                 <button type="button" onClick={()=>setForm(f=>({...f,activo:!f.activo}))}

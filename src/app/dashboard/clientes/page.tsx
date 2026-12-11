@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
-import { serializarFirestore, toArray } from '@/lib/utils';
+import { serializarFirestore } from '@/lib/utils';
+import { API_PAQ, lista as listaDe, mensajeError } from '@/lib/envios';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import { IconUser, IconTrash, IconPencil } from '@tabler/icons-react';
 
@@ -22,7 +23,7 @@ function norm(c: Record<string, unknown>): Cliente {
     email:        String(c.email        || c.EMAIL        || ''),
     direccion:    String(c.direccion    || c.DIRECCION    || c.domicilio   || ''),
     localidad:    String(c.localidad    || c.LOCALIDAD    || ''),
-    observaciones:String(c.observaciones|| c.OBSERVACIONES|| ''),
+    observaciones:String(c.notas || c.observaciones|| c.OBSERVACIONES|| ''),
     activo:       c.activo !== false,
   };
 }
@@ -41,6 +42,7 @@ export default function ClientesPage() {
   const [saving,  setSaving]  = useState(false);
   const [delId,   setDelId]   = useState<string|null>(null);
   const [msg,     setMsg]     = useState<{text:string;ok:boolean}|null>(null);
+  const [errorCarga, setErrorCarga] = useState<string|null>(null);
 
   useEffect(() => {
     if (!tipoLoading && tipo !== null && tipo !== 'paqueteria') router.replace('/dashboard');
@@ -48,8 +50,9 @@ export default function ClientesPage() {
 
   const cargar = async () => {
     setLoading(true);
-    try { const r = await api.get('/api/clientes'); setLista(toArray(r.data).map(serializarFirestore).map(norm)); }
-    catch { /* silent */ } finally { setLoading(false); }
+    setErrorCarga(null);
+    try { const r = await api.get(`${API_PAQ}/clientes`); setLista(listaDe<Record<string, unknown>>(r.data, 'clientes').map(serializarFirestore).map(norm)); }
+    catch (err) { setErrorCarga(mensajeError(err, 'No se pudieron cargar los clientes.')); } finally { setLoading(false); }
   };
   useEffect(() => { if (tipo === 'paqueteria') cargar(); }, [tipo]);
 
@@ -73,14 +76,16 @@ export default function ClientesPage() {
     if (!form.nombre) { setMsg({ text:'El nombre es obligatorio', ok:false }); return; }
     setSaving(true); setMsg(null);
     try {
-      form.id ? await api.put(`/api/clientes/${form.id}`, form)
-              : await api.post('/api/clientes', form);
+      const datos = { ...form, notas: form.observaciones };
+      if (form.id) await api.put(`${API_PAQ}/clientes/${form.id}`, datos);
+      else await api.post(`${API_PAQ}/clientes`, datos);
       cerrar(); cargar();
-    } catch { setMsg({ text:'Error al guardar', ok:false }); }
+    } catch (err) { setMsg({ text: mensajeError(err, 'No se pudo guardar el cliente.'), ok:false }); }
     setSaving(false);
   };
   const eliminar = async (id: string) => {
-    try { await api.delete(`/api/clientes/${id}`); setDelId(null); cargar(); } catch { /* silent */ }
+    try { await api.delete(`${API_PAQ}/clientes/${id}`); setDelId(null); cargar(); }
+    catch (err) { setDelId(null); setErrorCarga(mensajeError(err, 'No se pudo dar de baja el cliente.')); }
   };
 
   if (tipoLoading) return <div style={{padding:'2rem',color:'var(--text3)'}}><span className="spinner"/> Verificando…</div>;
@@ -98,6 +103,8 @@ export default function ClientesPage() {
         </div>
         <button className="btn btn-primary" onClick={()=>abrir()}>+ Nuevo cliente</button>
       </div>
+
+      {errorCarga && <p className="alert alert-error" role="alert" style={{marginBottom:'1rem'}}>{errorCarga}</p>}
 
       <div className="filter-bar">
         <input className="input" placeholder="Buscar nombre, email o localidad…" value={busq} onChange={e=>setBusq(e.target.value)}/>

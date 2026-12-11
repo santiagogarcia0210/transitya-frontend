@@ -1,240 +1,204 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
-import { serializarFirestore, toArray } from '@/lib/utils';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
-import { IconPackage, IconTrash, IconPencil } from '@tabler/icons-react';
+import { IconPackage, IconTrash, IconPencil, IconPlus, IconX, IconRefresh } from '@tabler/icons-react';
+import {
+  API_PAQ, ESTADOS_ENVIO, ESTADO_LABEL, type Envio, type EstadoEnvio,
+  normEnvio, lista, mensajeError, fmtPesos, aInputFecha,
+} from '@/lib/envios';
+import EstadoEnvioBadge from '@/components/envios/EstadoEnvioBadge';
 
-const ESTADOS = ['Pendiente', 'En camino', 'Entregado', 'No entregado'] as const;
-type EstadoEnvio = typeof ESTADOS[number];
-
-const BADGE_EST: Record<string, string> = {
-  Pendiente: 'badge-amber', 'En camino': 'badge-blue', Entregado: 'badge-green', 'No entregado': 'badge-red',
-};
-
-interface Envio {
-  id: string; nroEnvio: string; fecha: string;
-  clienteId: string; clienteNombre: string;
-  repartidorId: string; repartidorNombre: string;
-  direccionEntrega: string; bultos: number; pesoKg: number;
-  descripcion: string; estado: EstadoEnvio | string;
-  monto: number; observaciones: string;
-}
 interface FormState {
-  id: string; nroEnvio: string; fecha: string;
-  clienteId: string; repartidorId: string;
-  direccionEntrega: string; bultos: string; pesoKg: string;
-  descripcion: string; estado: string; monto: string; observaciones: string;
+  id: string; fecha: string; clienteId: string; repartidorId: string;
+  direccionOrigen: string; direccionDestino: string; localidadDestino: string;
+  bultos: string; pesoKg: string; valorDeclarado: string; precio: string;
+  descripcion: string; prioridad: string; notas: string;
 }
-interface Selectable { id: string; nombre: string; }
+interface Selectable { id: string; nombre: string }
 
-function norm(e: Record<string, unknown>): Envio {
-  return {
-    id:               String(e.id              || ''),
-    nroEnvio:         String(e.nroEnvio        || e.nro_envio       || e.tracking         || ''),
-    fecha:            String(e.fecha           || e.FECHA           || ''),
-    clienteId:        String(e.clienteId       || e.cliente_id      || ''),
-    clienteNombre:    String(e.clienteNombre   || e.cliente         || e.CLIENTE          || ''),
-    repartidorId:     String(e.repartidorId    || e.repartidor_id   || ''),
-    repartidorNombre: String(e.repartidorNombre|| e.repartidor      || e.REPARTIDOR       || ''),
-    direccionEntrega: String(e.direccionEntrega|| e.direccion       || e.DIRECCION        || ''),
-    bultos:           Number(e.bultos          || e.BULTOS          || 0),
-    pesoKg:           Number(e.pesoKg          || e.peso            || e.PESO             || 0),
-    descripcion:      String(e.descripcion     || e.DESCRIPCION     || ''),
-    estado:           String(e.estado          || e.ESTADO          || 'Pendiente'),
-    monto:            Number(e.monto           || e.MONTO           || 0),
-    observaciones:    String(e.observaciones   || e.OBSERVACIONES   || ''),
-  };
-}
-
-function generarNroEnvio(): string {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,'0');
-  const day = String(d.getDate()).padStart(2,'0');
-  const rand = String(Math.floor(Math.random()*9000)+1000);
-  return `PKT-${y}${m}${day}-${rand}`;
-}
-
-const fmt = (n: number) =>
-  n > 0 ? n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}) : '-';
-const L: React.CSSProperties = {display:'block',fontSize:'.78rem',color:'var(--text3)',marginBottom:'.3rem',fontWeight:500};
-
+const L: React.CSSProperties = { display: 'block', fontSize: '.78rem', color: 'var(--text2)', marginBottom: '.3rem', fontWeight: 500 };
 const EMPTY: FormState = {
-  id:'', nroEnvio:'', fecha:'', clienteId:'', repartidorId:'',
-  direccionEntrega:'', bultos:'', pesoKg:'', descripcion:'', estado:'Pendiente', monto:'', observaciones:'',
+  id: '', fecha: '', clienteId: '', repartidorId: '', direccionOrigen: '', direccionDestino: '', localidadDestino: '',
+  bultos: '1', pesoKg: '', valorDeclarado: '', precio: '', descripcion: '', prioridad: 'normal', notas: '',
 };
+// Tarjetas de resumen: "En viaje" junta cargado y en camino.
+const RESUMEN: { clave: string; label: string; estados: EstadoEnvio[]; color: string }[] = [
+  { clave: 'pendiente', label: 'Pendientes', estados: ['pendiente'], color: 'var(--amber)' },
+  { clave: 'asignado', label: 'Asignados', estados: ['asignado'], color: 'var(--cobalto)' },
+  { clave: 'viaje', label: 'En viaje', estados: ['cargado', 'en_camino'], color: 'var(--cobalto)' },
+  { clave: 'entregado', label: 'Entregados', estados: ['entregado'], color: 'var(--green)' },
+  { clave: 'devuelto', label: 'Devueltos', estados: ['devuelto'], color: 'var(--red)' },
+];
 
 export default function EnviosPage() {
   const router = useRouter();
   const { tipo, loading: tipoLoading } = useEmpresaTipo();
 
-  const [lista,        setLista]        = useState<Envio[]>([]);
-  const [clientes,     setClientes]     = useState<Selectable[]>([]);
+  const [envios, setEnvios] = useState<Envio[]>([]);
+  const [clientes, setClientes] = useState<Selectable[]>([]);
   const [repartidores, setRepartidores] = useState<Selectable[]>([]);
-  const [loading,      setLoading]      = useState(true);
-  const [filtroEst,    setFiltroEst]    = useState('');
-  const [busq,         setBusq]         = useState('');
-  const [modal,        setModal]        = useState(false);
-  const [form,         setForm]         = useState<FormState>(EMPTY);
-  const [saving,       setSaving]       = useState(false);
-  const [cambiandoId,  setCambiandoId]  = useState<string|null>(null);
-  const [delId,        setDelId]        = useState<string|null>(null);
-  const [msg,          setMsg]          = useState<{text:string;ok:boolean}|null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState('');
+  const [busq, setBusq] = useState('');
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState<FormState>(EMPTY);
+  const [saving, setSaving] = useState(false);
+  const [cambiandoId, setCambiandoId] = useState<string | null>(null);
+  const [delId, setDelId] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [aviso, setAviso] = useState<{ text: string; ok: boolean } | null>(null);
 
   useEffect(() => {
     if (!tipoLoading && tipo !== null && tipo !== 'paqueteria') router.replace('/dashboard');
   }, [tipo, tipoLoading, router]);
 
-  const cargar = async () => {
-    setLoading(true);
-    try {
-      const [envResp, cliResp, repResp] = await Promise.allSettled([
-        api.get('/api/envios'),
-        api.get('/api/clientes'),
-        api.get('/api/repartidores'),
-      ]);
-      if (envResp.status==='fulfilled') setLista(toArray(envResp.value.data).map(serializarFirestore).map(norm));
-      if (cliResp.status==='fulfilled')
-        setClientes(toArray(cliResp.value.data).map(serializarFirestore)
-          .map((c: Record<string,unknown>) => ({ id:String(c.id||''), nombre:String(c.nombre||c.NOMBRE||'') })));
-      if (repResp.status==='fulfilled')
-        setRepartidores(toArray(repResp.value.data).map(serializarFirestore)
-          .filter((r: Record<string,unknown>) => r.activo !== false)
-          .map((r: Record<string,unknown>) => ({ id:String(r.id||''), nombre:String(r.nombre||r.NOMBRE||'') })));
-    } catch { /* silent */ } finally { setLoading(false); }
-  };
-  useEffect(() => { if (tipo==='paqueteria') cargar(); }, [tipo]);
+  const cargar = useCallback(async () => {
+    setLoading(true); setErrorCarga(null);
+    const [env, cli, rep] = await Promise.allSettled([
+      api.get(`${API_PAQ}/envios?porPagina=500`), api.get(`${API_PAQ}/clientes`), api.get(`${API_PAQ}/repartidores`),
+    ]);
+    const errores: string[] = [];
+    if (env.status === 'fulfilled') setEnvios(lista(env.value.data, 'envios').map(normEnvio));
+    else errores.push('envíos: ' + mensajeError(env.reason));
+    if (cli.status === 'fulfilled') setClientes(lista<Record<string, unknown>>(cli.value.data, 'clientes').filter(c => c.activo !== false).map(c => ({ id: String(c.id || ''), nombre: String(c.nombre || '') })));
+    else errores.push('clientes: ' + mensajeError(cli.reason));
+    if (rep.status === 'fulfilled') setRepartidores(lista<Record<string, unknown>>(rep.value.data, 'repartidores').filter(r => r.activo !== false).map(r => ({ id: String(r.id || ''), nombre: String(r.nombre || '') })));
+    else errores.push('repartidores: ' + mensajeError(rep.reason));
+    if (errores.length) setErrorCarga('No se pudo cargar ' + errores.join('; '));
+    setLoading(false);
+  }, []);
+  useEffect(() => { if (tipo === 'paqueteria') cargar(); }, [tipo, cargar]);
 
-  const filtrados = lista.filter(e => {
-    const q = busq.toLowerCase();
-    if (q && !e.nroEnvio.toLowerCase().includes(q) && !e.clienteNombre.toLowerCase().includes(q)
-          && !e.descripcion.toLowerCase().includes(q)) return false;
-    if (filtroEst && e.estado !== filtroEst) return false;
+  const grupo = RESUMEN.find(g => g.clave === filtro);
+  const filtrados = envios.filter(e => {
+    const q = busq.trim().toLowerCase();
+    if (q && ![e.nroEnvio, e.clienteNombre, e.descripcion, e.direccionDestino, e.repartidorNombre].some(v => v.toLowerCase().includes(q))) return false;
+    if (grupo && !grupo.estados.includes(e.estado)) return false;
     return true;
   });
 
   const sf = (k: keyof FormState) =>
-    (ev: React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>) =>
-      setForm(f => ({ ...f, [k]: ev.target.value }));
+    (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm(f => ({ ...f, [k]: ev.target.value }));
 
   const abrir = (e?: Envio) => {
     setForm(e ? {
-      id:e.id, nroEnvio:e.nroEnvio, fecha:e.fecha, clienteId:e.clienteId,
-      repartidorId:e.repartidorId, direccionEntrega:e.direccionEntrega,
-      bultos:String(e.bultos||''), pesoKg:String(e.pesoKg||''),
-      descripcion:e.descripcion, estado:e.estado, monto:String(e.monto||''), observaciones:e.observaciones,
-    } : { ...EMPTY, nroEnvio:generarNroEnvio(), fecha:new Date().toISOString().split('T')[0] });
+      id: e.id, fecha: aInputFecha(e.fecha), clienteId: e.clienteId, repartidorId: e.repartidorId,
+      direccionOrigen: e.direccionOrigen, direccionDestino: e.direccionDestino, localidadDestino: e.localidadDestino,
+      bultos: String(e.bultos || ''), pesoKg: String(e.pesoKg || ''), valorDeclarado: String(e.valorDeclarado || ''),
+      precio: String(e.precio || ''), descripcion: e.descripcion, prioridad: e.prioridad, notas: e.notas,
+    } : { ...EMPTY, fecha: new Date().toISOString().split('T')[0] });
     setMsg(null); setModal(true);
   };
   const cerrar = () => { setModal(false); setMsg(null); };
 
   const guardar = async () => {
+    if (!form.clienteId) { setMsg({ text: 'Elegí un cliente.', ok: false }); return; }
+    if (!form.direccionDestino.trim()) { setMsg({ text: 'Cargá el destino.', ok: false }); return; }
     setSaving(true); setMsg(null);
+    const { id, fecha, ...resto } = form;
+    const datos = fecha ? { ...resto, fecha } : resto;   // sin fecha: el backend usa hoy (alta) o no la toca (edición)
     try {
-      form.id ? await api.put(`/api/envios/${form.id}`, form)
-              : await api.post('/api/envios', form);
-      cerrar(); cargar();
-    } catch { setMsg({ text:'Error al guardar', ok:false }); }
+      if (id) await api.put(`${API_PAQ}/envios/${id}`, datos);
+      else await api.post(`${API_PAQ}/envios`, datos);
+      cerrar(); setAviso({ text: id ? 'Envío actualizado.' : 'Envío creado.', ok: true }); cargar();
+    } catch (err) { setMsg({ text: mensajeError(err, 'No se pudo guardar el envío.'), ok: false }); }
     setSaving(false);
   };
 
-  const cambiarEstado = async (id: string, estado: string, ev: React.ChangeEvent<HTMLSelectElement>) => {
-    ev.stopPropagation();
-    setCambiandoId(id);
-    try {
-      await api.patch(`/api/envios/${id}/estado`, { estado });
-      cargar();
-    } catch { /* silent */ }
+  const cambiarEstado = async (id: string, estado: string) => {
+    setCambiandoId(id); setAviso(null);
+    try { await api.patch(`${API_PAQ}/envios/${id}/estado`, { nuevoEstado: estado }); await cargar(); }
+    catch (err) { setAviso({ text: mensajeError(err, 'No se pudo cambiar el estado.'), ok: false }); }
     setCambiandoId(null);
   };
 
   const eliminar = async (id: string) => {
-    try { await api.delete(`/api/envios/${id}`); setDelId(null); cargar(); } catch { /* silent */ }
+    setAviso(null);
+    try { await api.delete(`${API_PAQ}/envios/${id}`); setDelId(null); setAviso({ text: 'Envío eliminado.', ok: true }); cargar(); }
+    catch (err) { setDelId(null); setAviso({ text: mensajeError(err, 'No se pudo eliminar el envío.'), ok: false }); }
   };
 
-  if (tipoLoading) return <div style={{padding:'2rem',color:'var(--text3)'}}><span className="spinner"/> Verificando…</div>;
+  if (tipoLoading) return <div style={{ padding: '2rem', color: 'var(--text2)' }}><span className="spinner" /> Verificando…</div>;
   if (tipo !== 'paqueteria') return null;
 
-  const counts = ESTADOS.reduce((acc, s) => ({ ...acc, [s]: lista.filter(e=>e.estado===s).length }), {} as Record<string,number>);
+  const cuenta = (g: typeof RESUMEN[number]) => envios.filter(e => g.estados.includes(e.estado)).length;
 
   return (
     <div>
       <div className="section-header">
         <div>
           <h2 className="section-title"><IconPackage size={16} stroke={1.8} aria-hidden="true" className="ico" /> Envíos</h2>
-          <p style={{fontSize:'.82rem',color:'var(--text3)',marginTop:'.2rem'}}>
-            {filtrados.length} envío{filtrados.length!==1?'s':''}
-            {counts['Pendiente']>0 && <> · <span style={{color:'var(--amber)'}}>{counts['Pendiente']} pendiente{counts['Pendiente']!==1?'s':''}</span></>}
-            {counts['En camino']>0 && <> · <span style={{color:'var(--blue)'}}>{counts['En camino']} en camino</span></>}
+          <p style={{ fontSize: '.82rem', color: 'var(--text2)', marginTop: '.2rem' }}>
+            {filtrados.length} envío{filtrados.length !== 1 ? 's' : ''}{filtro || busq ? ' con el filtro actual' : ''}
           </p>
         </div>
-        <button className="btn btn-primary" onClick={()=>abrir()}>+ Nuevo envío</button>
+        <button className="btn btn-primary" onClick={() => abrir()}><IconPlus size={16} stroke={2} aria-hidden="true" className="ico" /> Nuevo envío</button>
       </div>
 
-      {/* Stats rápidas */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'1rem',marginBottom:'1.25rem'}}>
-        {ESTADOS.map(s => (
-          <div key={s} className="stat-card" style={{cursor:'pointer',outline:filtroEst===s?`2px solid var(--blue)`:undefined}}
-            onClick={()=>setFiltroEst(filtroEst===s?'':s)}>
-            <p className="stat-label">{s}</p>
-            <p className="stat-value" style={{color:{Pendiente:'var(--amber)','En camino':'var(--blue)',Entregado:'var(--green)','No entregado':'var(--red)'}[s]}}>
-              {counts[s]||0}
-            </p>
-          </div>
+      {errorCarga && (
+        <div className="alert alert-error" role="alert" style={{ marginBottom: '1rem', display: 'flex', gap: '.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ flex: 1 }}>{errorCarga}</span>
+          <button className="btn btn-secondary" onClick={cargar}><IconRefresh size={16} stroke={1.8} aria-hidden="true" className="ico" /> Reintentar</button>
+        </div>
+      )}
+      {aviso && <p className={`alert ${aviso.ok ? 'alert-success' : 'alert-error'}`} role={aviso.ok ? 'status' : 'alert'} style={{ marginBottom: '1rem' }}>{aviso.text}</p>}
+
+      {/* Resumen: se acomoda solo al ancho (en el celular quedan dos o tres por fila) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '.75rem', marginBottom: '1.25rem' }}>
+        {RESUMEN.map(g => (
+          <button key={g.clave} type="button" className="stat-card" aria-pressed={filtro === g.clave}
+            style={{ cursor: 'pointer', textAlign: 'left', outline: filtro === g.clave ? '2px solid var(--cobalto)' : undefined }}
+            onClick={() => setFiltro(filtro === g.clave ? '' : g.clave)}>
+            <p className="stat-label">{g.label}</p>
+            <p className="stat-value" style={{ color: g.color }}>{cuenta(g)}</p>
+          </button>
         ))}
       </div>
 
       <div className="filter-bar">
-        <input className="input" placeholder="Buscar N° envío, cliente o descripción…" value={busq} onChange={e=>setBusq(e.target.value)}/>
-        {(busq||filtroEst) && <button className="btn btn-secondary" style={{fontSize:'.78rem'}} onClick={()=>{setBusq('');setFiltroEst('');}}>✕ Limpiar</button>}
+        <input className="input" aria-label="Buscar envíos" placeholder="Buscar N° de envío, cliente, destino o repartidor…" value={busq} onChange={e => setBusq(e.target.value)} />
+        {(busq || filtro) && <button className="btn btn-secondary" onClick={() => { setBusq(''); setFiltro(''); }}><IconX size={14} stroke={2} aria-hidden="true" className="ico" /> Limpiar</button>}
       </div>
 
       {loading ? (
-        <div style={{display:'flex',alignItems:'center',gap:'.75rem',color:'var(--text3)',padding:'2rem'}}><span className="spinner"/> Cargando…</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', color: 'var(--text2)', padding: '2rem' }}><span className="spinner" /> Cargando…</div>
       ) : filtrados.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon"><IconPackage size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>Sin envíos</p></div>
+        <div className="empty-state"><div className="empty-icon"><IconPackage size={44} stroke={1.8} aria-hidden="true" className="ico" /></div><p>{errorCarga ? 'No se pudieron cargar los envíos' : 'Sin envíos'}</p></div>
       ) : (
-        <div style={{display:'flex',flexDirection:'column',gap:'.4rem'}}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
           {filtrados.map(e => (
-            <div key={e.id} className="card"
-              style={{display:'flex',alignItems:'center',gap:'1rem',padding:'.75rem 1rem',cursor:'pointer'}}
-              onClick={()=>abrir(e)}>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{display:'flex',alignItems:'center',gap:'.5rem',flexWrap:'wrap'}}>
-                  <span style={{fontSize:'.88rem',fontWeight:600,color:'var(--text)'}}>{e.clienteNombre||'Sin cliente'}</span>
-                  {e.nroEnvio && <span className="badge badge-gray" style={{fontFamily:'monospace',fontSize:'.7rem'}}>{e.nroEnvio}</span>}
-                  <span className={`badge ${BADGE_EST[e.estado]||'badge-gray'}`}>{e.estado}</span>
-                </div>
-                <p style={{fontSize:'.78rem',color:'var(--text3)',marginTop:'.15rem'}}>
-                  {e.fecha}
-                  {e.repartidorNombre && ` · ${e.repartidorNombre}`}
-                  {e.direccionEntrega && ` · ${e.direccionEntrega}`}
-                  {e.bultos>0 && ` · ${e.bultos} bulto${e.bultos!==1?'s':''}`}
-                </p>
-              </div>
-              {e.monto>0 && <p style={{fontSize:'.95rem',fontWeight:700,color:'var(--text)',whiteSpace:'nowrap'}}>{fmt(e.monto)}</p>}
+            <div key={e.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: '.75rem 1rem', padding: '.75rem 1rem', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => abrir(e)} style={{ flex: '1 1 240px', minWidth: 0, textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '.9rem', fontWeight: 600, color: 'var(--text)' }}>{e.clienteNombre || 'Sin cliente'}</span>
+                  {e.nroEnvio && <span className="badge badge-gray" style={{ fontVariantNumeric: 'tabular-nums' }}>{e.nroEnvio}</span>}
+                  <EstadoEnvioBadge estado={e.estado} />
+                  {e.facturado && <span className="badge badge-green">Facturado</span>}
+                </span>
+                <span style={{ display: 'block', fontSize: '.78rem', color: 'var(--text2)', marginTop: '.15rem' }}>
+                  {[e.fecha, e.repartidorNombre || 'Sin repartidor', e.direccionDestino, e.bultos > 0 ? `${e.bultos} bulto${e.bultos !== 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}
+                </span>
+              </button>
+              {e.precio > 0 && <p style={{ fontSize: '.95rem', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)' }}>{fmtPesos(e.precio)}</p>}
 
-              {/* Cambio de estado inline */}
-              <select
-                className="select"
-                style={{fontSize:'.75rem',padding:'.25rem .5rem',width:'auto',minWidth:110,flexShrink:0,opacity:cambiandoId===e.id?.6:1}}
-                value={e.estado}
-                disabled={cambiandoId===e.id}
-                onClick={ev=>ev.stopPropagation()}
-                onChange={ev=>cambiarEstado(e.id, ev.target.value, ev)}>
-                {ESTADOS.map(s=><option key={s} value={s}>{s}</option>)}
+              <select className="select" aria-label={`Estado del envío ${e.nroEnvio}`}
+                style={{ fontSize: '.78rem', padding: '.3rem .5rem', width: 'auto', minWidth: 120, flexShrink: 0, opacity: cambiandoId === e.id ? .6 : 1 }}
+                value={e.estado} disabled={cambiandoId === e.id}
+                onChange={ev => cambiarEstado(e.id, ev.target.value)}>
+                {ESTADOS_ENVIO.map(s => <option key={s} value={s}>{ESTADO_LABEL[s]}</option>)}
               </select>
 
-              {delId===e.id ? (
-                <div style={{display:'flex',gap:'.4rem'}} onClick={ev=>ev.stopPropagation()}>
-                  <button className="btn btn-danger" style={{fontSize:'.72rem',padding:'.3rem .6rem'}} onClick={()=>eliminar(e.id)}>Confirmar</button>
-                  <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}} onClick={()=>setDelId(null)}>✕</button>
+              {delId === e.id ? (
+                <div style={{ display: 'flex', gap: '.4rem' }}>
+                  <button className="btn btn-danger" style={{ fontSize: '.75rem', padding: '.3rem .6rem' }} onClick={() => eliminar(e.id)}>Confirmar</button>
+                  <button className="btn btn-secondary" style={{ fontSize: '.75rem', padding: '.3rem .6rem' }} onClick={() => setDelId(null)} aria-label="Cancelar"><IconX size={16} stroke={2} aria-hidden="true" className="ico" /></button>
                 </div>
               ) : (
-                <button className="btn btn-secondary" style={{fontSize:'.72rem',padding:'.3rem .6rem'}}
-                  onClick={ev=>{ev.stopPropagation();setDelId(e.id);}}><IconTrash size={20} stroke={1.8} aria-hidden="true" className="ico" /></button>
+                <button className="btn btn-secondary" style={{ fontSize: '.75rem', padding: '.3rem .6rem' }} aria-label={`Eliminar envío ${e.nroEnvio}`}
+                  onClick={() => setDelId(e.id)}><IconTrash size={18} stroke={1.8} aria-hidden="true" className="ico" /></button>
               )}
             </div>
           ))}
@@ -242,59 +206,59 @@ export default function EnviosPage() {
       )}
 
       {modal && (
-        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.65)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:'1rem'}}
-          onClick={ev=>{if(ev.target===ev.currentTarget)cerrar();}}>
-          <div className="card" style={{width:'100%',maxWidth:'580px',maxHeight:'90vh',overflowY:'auto',padding:'1.5rem'}}>
-            <h3 style={{fontSize:'1rem',fontWeight:700,color:'var(--text)',marginBottom:'1.25rem'}}>
-              {form.id?<><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" />{" Editar envío"}</>:'+ Nuevo envío'}
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,51,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '1rem' }}
+          onClick={ev => { if (ev.target === ev.currentTarget) cerrar(); }}>
+          <div className="card" role="dialog" aria-label={form.id ? 'Editar envío' : 'Nuevo envío'} style={{ width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', marginBottom: '1.25rem' }}>
+              {form.id ? <><IconPencil size={16} stroke={1.8} aria-hidden="true" className="ico" /> Editar envío</> : <><IconPlus size={16} stroke={2} aria-hidden="true" className="ico" /> Nuevo envío</>}
             </h3>
             <div className="form-grid">
               <div className="form-grid form-grid-2">
                 <div>
-                  <label style={L}>N° Seguimiento</label>
-                  <input className="input" style={{fontFamily:'monospace'}} value={form.nroEnvio} onChange={sf('nroEnvio')}
-                    readOnly={!!form.id} placeholder="Auto-generado"/>
-                </div>
-                <div><label style={L}>Fecha</label><input type="date" className="input" value={form.fecha} onChange={sf('fecha')}/></div>
-              </div>
-              <div className="form-grid form-grid-2">
-                <div>
-                  <label style={L}>Cliente</label>
-                  <select className="select" value={form.clienteId} onChange={sf('clienteId')}>
+                  <label style={L} htmlFor="env-cli">Cliente *</label>
+                  <select id="env-cli" className="select" value={form.clienteId} onChange={sf('clienteId')}>
                     <option value="">Seleccioná</option>
-                    {clientes.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
+                    {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={L}>Repartidor</label>
-                  <select className="select" value={form.repartidorId} onChange={sf('repartidorId')}>
-                    <option value="">Seleccioná</option>
-                    {repartidores.map(r=><option key={r.id} value={r.id}>{r.nombre}</option>)}
+                  <label style={L} htmlFor="env-rep">Chofer / repartidor</label>
+                  <select id="env-rep" className="select" value={form.repartidorId} onChange={sf('repartidorId')}>
+                    <option value="">Sin asignar</option>
+                    {repartidores.map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
                   </select>
                 </div>
               </div>
-              <div><label style={L}>Dirección de entrega</label><input className="input" placeholder="Calle 123, Ciudad" value={form.direccionEntrega} onChange={sf('direccionEntrega')}/></div>
               <div className="form-grid form-grid-2">
-                <div><label style={L}>Bultos</label><input type="number" className="input" placeholder="1" value={form.bultos} onChange={sf('bultos')}/></div>
-                <div><label style={L}>Peso (kg)</label><input type="number" className="input" placeholder="0.5" value={form.pesoKg} onChange={sf('pesoKg')}/></div>
-              </div>
-              <div><label style={L}>Descripción</label><input className="input" placeholder="Ej: Electrónica, Ropa…" value={form.descripcion} onChange={sf('descripcion')}/></div>
-              <div className="form-grid form-grid-2">
+                <div><label style={L} htmlFor="env-fecha">Fecha del viaje</label><input id="env-fecha" type="date" className="input" value={form.fecha} onChange={sf('fecha')} /></div>
                 <div>
-                  <label style={L}>Estado</label>
-                  <select className="select" value={form.estado} onChange={sf('estado')}>
-                    {ESTADOS.map(s=><option key={s} value={s}>{s}</option>)}
+                  <label style={L} htmlFor="env-prio">Prioridad</label>
+                  <select id="env-prio" className="select" value={form.prioridad} onChange={sf('prioridad')}>
+                    <option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option>
                   </select>
                 </div>
-                <div><label style={L}>Monto ($)</label><input type="number" className="input" placeholder="0" value={form.monto} onChange={sf('monto')}/></div>
               </div>
-              <div><label style={L}>Observaciones</label><textarea className="textarea" rows={2} value={form.observaciones} onChange={sf('observaciones')}/></div>
+              <div><label style={L} htmlFor="env-ori">Origen (lugar de carga)</label><input id="env-ori" className="input" value={form.direccionOrigen} onChange={sf('direccionOrigen')} /></div>
+              <div className="form-grid form-grid-2">
+                <div><label style={L} htmlFor="env-dest">Destino *</label><input id="env-dest" className="input" placeholder="Calle 123" value={form.direccionDestino} onChange={sf('direccionDestino')} /></div>
+                <div><label style={L} htmlFor="env-loc">Localidad de destino</label><input id="env-loc" className="input" value={form.localidadDestino} onChange={sf('localidadDestino')} /></div>
+              </div>
+              <div><label style={L} htmlFor="env-desc">Carga / descripción</label><input id="env-desc" className="input" placeholder="Ej: 20 pallets de cerámica" value={form.descripcion} onChange={sf('descripcion')} /></div>
+              <div className="form-grid form-grid-2">
+                <div><label style={L} htmlFor="env-bul">Bultos</label><input id="env-bul" type="number" min="0" inputMode="numeric" className="input" value={form.bultos} onChange={sf('bultos')} /></div>
+                <div><label style={L} htmlFor="env-peso">Peso (kg)</label><input id="env-peso" type="number" min="0" inputMode="decimal" className="input" value={form.pesoKg} onChange={sf('pesoKg')} /></div>
+              </div>
+              <div className="form-grid form-grid-2">
+                <div><label style={L} htmlFor="env-precio">Precio del viaje ($)</label><input id="env-precio" type="number" min="0" inputMode="decimal" className="input" value={form.precio} onChange={sf('precio')} /></div>
+                <div><label style={L} htmlFor="env-vd">Valor declarado ($)</label><input id="env-vd" type="number" min="0" inputMode="decimal" className="input" value={form.valorDeclarado} onChange={sf('valorDeclarado')} /></div>
+              </div>
+              <div><label style={L} htmlFor="env-notas">Notas</label><textarea id="env-notas" className="textarea" rows={2} value={form.notas} onChange={sf('notas')} /></div>
             </div>
-            {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize:'.82rem', marginTop:'.75rem' }}>{msg.text}</p>}
-            <div style={{display:'flex',gap:'.75rem',marginTop:'1.25rem'}}>
-              <button className="btn btn-secondary" style={{flex:1}} onClick={cerrar}>Cancelar</button>
-              <button className="btn btn-primary" style={{flex:1}} onClick={guardar} disabled={saving}>
-                {saving?<><span className="spinner" style={{width:12,height:12}}/>Guardando…</>:form.id?'Actualizar':'Guardar'}
+            {msg && <p className={`alert ${msg.ok ? 'alert-success' : 'alert-error'}`} role={msg.ok ? 'status' : 'alert'} style={{ fontSize: '.82rem', marginTop: '.75rem' }}>{msg.text}</p>}
+            <div style={{ display: 'flex', gap: '.75rem', marginTop: '1.25rem' }}>
+              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={cerrar}>Cancelar</button>
+              <button className="btn btn-primary" style={{ flex: 1 }} onClick={guardar} disabled={saving}>
+                {saving ? <><span className="spinner" style={{ width: 12, height: 12 }} /> Guardando…</> : form.id ? 'Actualizar' : 'Guardar'}
               </button>
             </div>
           </div>

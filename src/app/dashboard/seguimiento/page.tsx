@@ -2,17 +2,14 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
-import { serializarFirestore, toArray } from '@/lib/utils';
+import { API_PAQ, lista as listaDe, mensajeError, normEnvio, type EstadoEnvio } from '@/lib/envios';
+import EstadoEnvioBadge from '@/components/envios/EstadoEnvioBadge';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
-import { IconSearch, IconLink, IconClipboardList } from '@tabler/icons-react';
+import { IconSearch, IconLink, IconClipboardList, IconX } from '@tabler/icons-react';
 
 interface Envio {
-  id: string; nroEnvio: string; clienteNombre: string; estado: string; fecha: string;
+  id: string; nroEnvio: string; clienteNombre: string; estado: EstadoEnvio; fecha: string;
 }
-
-const BADGE: Record<string, string> = {
-  Pendiente:'badge-amber', 'En camino':'badge-blue', Entregado:'badge-green', 'No entregado':'badge-red',
-};
 
 export default function SeguimientoPage() {
   const router = useRouter();
@@ -21,6 +18,8 @@ export default function SeguimientoPage() {
   const [lista,   setLista]   = useState<Envio[]>([]);
   const [loading, setLoading] = useState(true);
   const [busq,    setBusq]    = useState('');
+  const [error,   setError]   = useState<string | null>(null);
+  const [copiado, setCopiado] = useState<string | null>(null);
 
   useEffect(() => {
     if (!tipoLoading && tipo !== null && tipo !== 'paqueteria') router.replace('/dashboard');
@@ -28,17 +27,10 @@ export default function SeguimientoPage() {
 
   useEffect(() => {
     if (tipo !== 'paqueteria') return;
-    api.get('/api/envios')
-      .then(r => setLista(
-        toArray(r.data).map(serializarFirestore).map((e: Record<string, unknown>) => ({
-          id:             String(e.id             || ''),
-          nroEnvio:       String(e.nroEnvio       || e.tracking || ''),
-          clienteNombre:  String(e.clienteNombre  || e.cliente  || ''),
-          estado:         String(e.estado         || 'Pendiente'),
-          fecha:          String(e.fecha          || e.FECHA    || ''),
-        }))
-      ))
-      .catch(() => { /* silent */ })
+    api.get(`${API_PAQ}/envios?porPagina=500`)
+      .then(r => setLista(listaDe(r.data, 'envios').map(normEnvio)
+        .map(e => ({ id: e.id, nroEnvio: e.nroEnvio, clienteNombre: e.clienteNombre, estado: e.estado, fecha: e.fecha }))))
+      .catch(err => setError(mensajeError(err, 'No se pudieron cargar los envíos.')))
       .finally(() => setLoading(false));
   }, [tipo]);
 
@@ -49,7 +41,10 @@ export default function SeguimientoPage() {
 
   const copiarLink = (nroEnvio: string) => {
     const url = `${window.location.origin}/seguimiento/${encodeURIComponent(nroEnvio)}`;
-    navigator.clipboard?.writeText(url).catch(() => { /* silent */ });
+    if (!navigator.clipboard) { setCopiado(null); setError('Este navegador no permite copiar. El link es: ' + url); return; }
+    navigator.clipboard.writeText(url)
+      .then(() => setCopiado(nroEnvio))
+      .catch(() => setError('No se pudo copiar. El link es: ' + url));
   };
 
   if (tipoLoading) return <div style={{ padding: '2rem', color: 'var(--text3)' }}><span className="spinner" /> Verificando…</div>;
@@ -66,10 +61,13 @@ export default function SeguimientoPage() {
         </div>
       </div>
 
+      {error && <p className="alert alert-error" role="alert" style={{ marginBottom: '1rem' }}>{error}</p>}
+      {copiado && <p className="alert alert-success" role="status" style={{ marginBottom: '1rem' }}>Link de {copiado} copiado.</p>}
+
       <div className="filter-bar">
         <input className="input" placeholder="Buscar N° seguimiento o cliente…"
           value={busq} onChange={e => setBusq(e.target.value)} />
-        {busq && <button className="btn btn-secondary" style={{ fontSize: '.78rem' }} onClick={() => setBusq('')}>✕</button>}
+        {busq && <button className="btn btn-secondary" style={{ fontSize: '.78rem' }} onClick={() => setBusq('')} aria-label="Limpiar búsqueda"><IconX size={14} stroke={2} aria-hidden="true" className="ico" /></button>}
       </div>
 
       {loading ? (
@@ -86,7 +84,7 @@ export default function SeguimientoPage() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexWrap: 'wrap' }}>
                   <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--text)', fontSize: '.88rem' }}>{e.nroEnvio}</span>
-                  <span className={`badge ${BADGE[e.estado] || 'badge-gray'}`}>{e.estado}</span>
+                  <EstadoEnvioBadge estado={e.estado} />
                 </div>
                 <p style={{ fontSize: '.78rem', color: 'var(--text3)', marginTop: '.15rem' }}>
                   {e.clienteNombre}{e.fecha && ` · ${e.fecha}`}

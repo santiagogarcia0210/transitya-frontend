@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
-import { serializarFirestore, toArray } from '@/lib/utils';
+import { serializarFirestore } from '@/lib/utils';
+import { API_PAQ, lista as listaDe, mensajeError, normEnvio } from '@/lib/envios';
 import { useEmpresaTipo } from '@/hooks/useEmpresaTipo';
 import { IconCash, IconTrash, IconPencil } from '@tabler/icons-react';
 
@@ -21,7 +22,8 @@ interface Envio { id: string; nroEnvio: string; clienteNombre: string; monto: nu
 interface Selectable { id: string; nombre: string; }
 
 function normFac(f: Record<string, unknown>): Factura {
-  const ids = Array.isArray(f.enviosIds) ? f.enviosIds.map(String) : [];
+  const ids = Array.isArray(f.enviosIds) ? f.enviosIds.map(String) : Array.isArray(f.envios) ? f.envios.map(String) : [];
+  const est = String(f.estado || 'pendiente').toLowerCase();
   return {
     id:            String(f.id            || ''),
     clienteId:     String(f.clienteId     || f.cliente_id  || ''),
@@ -31,7 +33,7 @@ function normFac(f: Record<string, unknown>): Factura {
     subtotal:      Number(f.subtotal      || 0),
     descuento:     Number(f.descuento     || 0),
     total:         Number(f.total         || 0),
-    estado:        String(f.estado        || 'Pendiente'),
+    estado:        est === 'pagada' ? 'Pagada' : est === 'anulada' ? 'Anulada' : 'Pendiente',
     observaciones: String(f.observaciones || ''),
   };
 }
@@ -56,30 +58,33 @@ export default function FacturacionPaqueteriaPage() {
   const [pagandoId,  setPagandoId]  = useState<string|null>(null);
   const [delId,      setDelId]      = useState<string|null>(null);
   const [msg,        setMsg]        = useState<{text:string;ok:boolean}|null>(null);
+  const [errorCarga, setErrorCarga] = useState<string|null>(null);
 
   useEffect(() => {
     if (!tipoLoading && tipo !== null && tipo !== 'paqueteria') router.replace('/dashboard');
   }, [tipo, tipoLoading, router]);
 
   const cargar = async () => {
-    setLoading(true);
-    try {
-      const [facRes, cliRes, envRes] = await Promise.allSettled([
-        api.get('/api/facturacion-paqueteria'),
-        api.get('/api/clientes'),
-        api.get('/api/envios'),
-      ]);
-      if (facRes.status==='fulfilled') setLista(toArray(facRes.value.data).map(serializarFirestore).map(normFac));
-      if (cliRes.status==='fulfilled')
-        setClientes(toArray(cliRes.value.data).map(serializarFirestore)
-          .map((c: Record<string,unknown>) => ({ id:String(c.id||''), nombre:String(c.nombre||'') })));
-      if (envRes.status==='fulfilled')
-        setEnvios(toArray(envRes.value.data).map(serializarFirestore).map((e: Record<string,unknown>) => ({
-          id:String(e.id||''), nroEnvio:String(e.nroEnvio||e.tracking||''),
-          clienteNombre:String(e.clienteNombre||e.cliente||''),
-          monto:Number(e.monto||0), estado:String(e.estado||''),
-        })));
-    } catch { /* silent */ } finally { setLoading(false); }
+    setLoading(true); setErrorCarga(null);
+    const [facRes, cliRes, envRes] = await Promise.allSettled([
+      api.get(`${API_PAQ}/facturas?porPagina=500`),
+      api.get(`${API_PAQ}/clientes`),
+      api.get(`${API_PAQ}/envios?porPagina=500`),
+    ]);
+    const errores: string[] = [];
+    if (facRes.status==='fulfilled') setLista(listaDe<Record<string,unknown>>(facRes.value.data, 'facturas').map(serializarFirestore).map(normFac));
+    else errores.push('facturas: ' + mensajeError(facRes.reason));
+    if (cliRes.status==='fulfilled')
+      setClientes(listaDe<Record<string,unknown>>(cliRes.value.data, 'clientes')
+        .map(c => ({ id:String(c.id||''), nombre:String(c.nombre||'') })));
+    else errores.push('clientes: ' + mensajeError(cliRes.reason));
+    if (envRes.status==='fulfilled')
+      setEnvios(listaDe(envRes.value.data, 'envios').map(normEnvio).filter(e => !e.facturado).map(e => ({
+        id:e.id, nroEnvio:e.nroEnvio, clienteNombre:e.clienteNombre, monto:e.precio, estado:e.estado,
+      })));
+    else errores.push('envíos: ' + mensajeError(envRes.reason));
+    if (errores.length) setErrorCarga('No se pudo cargar ' + errores.join('; '));
+    setLoading(false);
   };
   useEffect(() => { if (tipo==='paqueteria') cargar(); }, [tipo]);
 
@@ -119,25 +124,30 @@ export default function FacturacionPaqueteriaPage() {
   const guardar = async () => {
     if (!form.clienteId) { setMsg({ text:'Seleccioná un cliente', ok:false }); return; }
     setSaving(true); setMsg(null);
-    const payload = { ...form, subtotal:subtotalForm, total:totalForm };
+    const cli = clientes.find(c => c.id === form.clienteId);
+    const payload = {
+      clienteId: form.clienteId, clienteNombre: cli?.nombre || '', fecha: form.fecha, envios: form.enviosIds,
+      descuento: Number(form.descuento) || 0, subtotal: subtotalForm, total: totalForm, observaciones: form.observaciones,
+    };
     try {
-      form.id ? await api.put(`/api/facturacion-paqueteria/${form.id}`, payload)
-              : await api.post('/api/facturacion-paqueteria', payload);
+      if (form.id) await api.put(`${API_PAQ}/facturas/${form.id}`, { fecha: form.fecha, observaciones: form.observaciones });
+      else await api.post(`${API_PAQ}/facturas`, payload);
       cerrar(); cargar();
-    } catch { setMsg({ text:'Error al guardar', ok:false }); }
+    } catch (err) { setMsg({ text: mensajeError(err, 'No se pudo guardar la factura.'), ok:false }); }
     setSaving(false);
   };
 
   const marcarPagada = async (id: string, ev: React.MouseEvent) => {
     ev.stopPropagation();
     setPagandoId(id);
-    try { await api.put(`/api/facturacion-paqueteria/${id}`, { estado:'Pagada' }); cargar(); }
-    catch { /* silent */ }
+    try { await api.put(`${API_PAQ}/facturas/${id}/pagar`); cargar(); }
+    catch (err) { setErrorCarga(mensajeError(err, 'No se pudo marcar como pagada.')); }
     setPagandoId(null);
   };
 
   const eliminar = async (id: string) => {
-    try { await api.delete(`/api/facturacion-paqueteria/${id}`); setDelId(null); cargar(); } catch { /* silent */ }
+    try { await api.delete(`${API_PAQ}/facturas/${id}`); setDelId(null); cargar(); }
+    catch (err) { setDelId(null); setErrorCarga(mensajeError(err, 'No se pudo anular la factura.')); }
   };
 
   const filtrados = filtroEst ? lista.filter(f=>f.estado===filtroEst) : lista;
@@ -160,6 +170,8 @@ export default function FacturacionPaqueteriaPage() {
       </div>
 
       {/* Resumen */}
+      {errorCarga && <p className="alert alert-error" role="alert" style={{marginBottom:'1rem'}}>{errorCarga}</p>}
+
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'1rem',marginBottom:'1.25rem'}}>
         <div className="stat-card"><p className="stat-label">Total facturas</p><p className="stat-value" style={{color:'var(--text)'}}>{lista.length}</p></div>
         <div className="stat-card"><p className="stat-label">Pendiente</p><p className="stat-value" style={{color:'var(--amber)'}}>{fmt(totalPendiente)}</p></div>
